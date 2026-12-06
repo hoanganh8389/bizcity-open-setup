@@ -1,7 +1,7 @@
 # PHASE-003 · FL-06 — Preflight thiết lập theo Failure Ledger (thiết kế)
 <!-- [2026-12-07 09:30 AM Johnny Chu - Chu Hoàng Anh] FL-06 — thiết kế preflight thiết lập; chỉ tài liệu, chưa code. -->
 
-> **Trạng thái:** ĐỀ XUẤT thiết kế, chờ chữ chốt trước khi viết mã (R-FLOW). Claim: dòng FL-06 trong [../CLAIMS.md](../CLAIMS.md) (PR #74).
+> **Trạng thái:** ĐÃ CHỐT thiết kế 2026-12-07 (chủ dự án: "đồng ý theo đề xuất"); mã làm ở PR sau, trong phạm vi `ops/preflight/**` (R-FLOW). Claim: dòng FL-06 trong [../CLAIMS.md](../CLAIMS.md) (PR #74).
 > **Nguồn:** Canon `BIZCITY-CANON-FL-001` (bizcity-platform `docs/canon/FAILURE-LEDGER-CANON.md`, dòng "Known config mistake → Preflight check + Setup Skill") và `docs/phases/PHASE-003-FAILURE-LEDGER/README.md`.
 > **Người đọc:** chủ dự án và người sẽ viết mã preflight.
 
@@ -54,6 +54,18 @@ Truy vấn là **gợi ý ban đầu**, phải đối chiếu với từ khoá t
 | Q-FL6-3 | Ngưỡng "quá cũ" của bản chụp (ngày)? | Tham số chính sách, tôi không tự đặt. |
 | Q-FL6-4 | Có cần chạy trên máy VPS (không có Node)? | Nếu không có Node, phải có đường thay thế hoặc luôn `warn`. |
 | Q-FL6-5 | Người nhận phần lane của repo này: ai duyệt thao tác `risky` mới? | Đổi bản đồ thao tác là đổi cổng chặn. |
+
+## 6b. Quyết định (2026-12-07)
+
+Chủ dự án đồng ý theo đề xuất. Q-FL6-1 là đề xuất ghi ở trên; bốn mục còn lại chưa có đề xuất bằng chữ, nên mặc định dưới đây do người soạn chọn theo hướng thận trọng và **đổi được bằng một PR tài liệu**.
+
+| Mã | Quyết định |
+|---|---|
+| Q-FL6-1 | **Chép có ghim commit.** `ops/preflight/so-loi.snapshot.json` là kết quả `--tra "<q>" --rui-ro` của open-silk cho từng truy vấn của bản đồ thao tác, kèm `source_commit` và `captured_at`. Tạo bằng `ops/preflight/chup-so.mjs --tu <thư-mục-open-silk>`; preflight không mang công cụ open-silk. |
+| Q-FL6-2 | Preflight **chỉ nhắc** ở thao tác chưa có ca khớp; cơ chế `fail` có đủ và có test, nhưng không coi là bảo vệ tới khi sổ có bài học thiết lập thật. Thông báo ghi rõ. |
+| Q-FL6-3 | Bản chụp quá **30 ngày** ⇒ `warn` (tham số trong `thao-tac.json`, đổi bằng PR tài liệu + dòng test). |
+| Q-FL6-4 | Máy không có Node ⇒ `warn`, không bao giờ `pass`. |
+| Q-FL6-5 | Chủ dự án duyệt mọi thao tác `risky` mới (đổi `thao-tac.json` = đổi cổng chặn). |
 
 ## 7. Kiểm thử và bằng chứng khi làm mã
 
