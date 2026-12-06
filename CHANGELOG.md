@@ -5,6 +5,9 @@ Theo [Keep a Changelog](https://keepachangelog.com/); phiên bản theo SemVer k
 
 ## [Chưa phát hành]
 
+### Thêm (FL-06c — chép lại khối agent)
+- 2026-12-07 — <!-- [2026-12-07 02:00 PM Johnny Chu - Chu Hoàng Anh] FL-06c --> `AGENTS.md`: khối `bizcity:failure-ledger@1` chép lại nguyên từ bizcity-platform `main` (mẫu đã làm rõ ở #83: không có công cụ tra = `unavailable`; giữ `@1`; khớp mẫu từng byte); thêm dòng khai `ops/preflight/` NGOÀI marker. `skills/failure-ledger/{SKILL,EVAL}.md` đồng bộ (thêm ca E7).
+
 ### Thêm (FL-06b — khối agent Failure Ledger)
 - 2026-12-07 — <!-- [2026-12-07 11:30 AM Johnny Chu - Chu Hoàng Anh] FL-06b --> `AGENTS.md`: khối `bizcity:failure-ledger@1` (chép nguyên từ bizcity-platform, không sửa chữ); `skills/failure-ledger/{SKILL,EVAL}.md` chép từ bizcity-platform `main`. Preflight (`ops/preflight`) hết cảnh báo thiếu khối agent; các cảnh báo khác (bản chụp cũ / vắng) không đổi.
 
