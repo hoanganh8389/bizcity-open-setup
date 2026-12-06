@@ -1,0 +1,10 @@
+{
+  "$comment": "FL-06 preflight thiết lập (PHASE-003-FL-PREFLIGHT §3, §6b). Bản đồ thao tác -> truy vấn tra sổ lỗi. risk=risky: có ca bằng chứng chặn ⇒ fail, KHÔNG có cờ miễn. Thêm / đổi thao tác risky cần chủ dự án duyệt (Q-FL6-5). Truy vấn chỉ là gợi ý ban đầu; sổ hiện chưa có bài học thiết lập (proxy/domain/bench/vps = 0 ca).",
+  "stale_days": 30,
+  "operations": {
+    "provision.site": { "label": "tạo site + cài ứng dụng", "risk": "risky", "queries": ["site", "bench"] },
+    "proxy.domain": { "label": "gắn tên miền / proxy", "risk": "risky", "queries": ["proxy", "domain"] },
+    "prov.key": { "label": "cấp khoá provisioning", "risk": "risky", "queries": ["key", "khoa"] },
+    "deploy.vps": { "label": "đưa lên VPS", "risk": "normal", "queries": ["vps", "deploy"] }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "schema": "opensetup_fl_preflight_snapshot@1",
+  "source_repo": "open-silk",
+  "source_commit": "8efaca0e54a8df0cae51832d33dbbda6c95c620f",
+  "captured_at": "2026-12-06T08:55:36.025Z",
+  "queries": {
+    "bench": {
+      "status": "no_match",
+      "blocked": false,
+      "cases": []
+    },
+    "deploy": {
+      "status": "matched",
+      "blocked": false,
+      "cases": [
+        {
+          "failureId": "open-silk:L-175",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "`/ready` báo `role: pass` cho vai runtime vẫn đổi được lược đồ (chủ bảng, CREATE trên schema, CREATEDB), và cho cấu hình đăng nhập superuser rồi `DB_SET_ROLE` x"
+        }
+      ]
+    },
+    "domain": {
+      "status": "no_match",
+      "blocked": false,
+      "cases": []
+    },
+    "key": {
+      "status": "matched",
+      "blocked": false,
+      "cases": [
+        {
+          "failureId": "open-silk:L-82",
+          "evidenceState": "usable",
+          "blocking": false,
+          "summary": "Người thứ hai cùng đơn vị dùng trùng `Idempotency-Key` nhận lại KẾT QUẢ của người thứ nhất; lệnh của mình không chạy."
+        },
+        {
+          "failureId": "open-silk:L-02",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "Gửi lặp lệnh tạo khoá API (cùng khoá chống gửi lặp) ⇒ `VALIDATION_ERROR \"key: sai kiểu (cần object)\"` thay vì trả lại kết quả cũ."
+        },
+        {
+          "failureId": "open-silk:L-102",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "`core.authority.activate` nhận `entityType` có dấu chấm (vd `catalog.item`) ở cổng đầu vào, rồi hỏng GIỮA giao dịch ở `entityLinks.link` (`VALIDATION_ERROR` khó"
+        },
+        {
+          "failureId": "open-silk:L-21",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "Ô chọn tham chiếu vỡ: `Cannot read properties of undefined (reading 'entity')`."
+        },
+        {
+          "failureId": "open-silk:L-31",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "Ngày hiện ISO (`2026-01-15`), người làm hiện `user:1`."
+        }
+      ]
+    },
+    "khoa": {
+      "status": "matched",
+      "blocked": false,
+      "cases": [
+        {
+          "failureId": "open-silk:L-82",
+          "evidenceState": "usable",
+          "blocking": false,
+          "summary": "Người thứ hai cùng đơn vị dùng trùng `Idempotency-Key` nhận lại KẾT QUẢ của người thứ nhất; lệnh của mình không chạy."
+        },
+        {
+          "failureId": "open-silk:L-139",
+          "evidenceState": "usable",
+          "blocking": false,
+          "summary": "(kiểm kê TE-0) Phép kiểm chẩn đoán **không chạy được** (mất kết nối, thiếu quyền, lỗi SQL của chính phép kiểm) ⇒ kết quả ghi `level: 'error'`, `count: 1` — giốn"
+        },
+        {
+          "failureId": "open-silk:L-124",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "Màn Kết nối / Chủ dữ liệu trên app mẫu: nút thành chữ trần, ô số và bảng không có khoảng đệm."
+        },
+        {
+          "failureId": "open-silk:L-01",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "Qua HTTP, `core.meta.menu` rỗng, `core.meta.screens` trả `[]`, `core.meta.about` chỉ có phần công khai — **dù gửi khoá / phiên đúng**. web-shell không chạy được"
+        },
+        {
+          "failureId": "open-silk:L-02",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "Gửi lặp lệnh tạo khoá API (cùng khoá chống gửi lặp) ⇒ `VALIDATION_ERROR \"key: sai kiểu (cần object)\"` thay vì trả lại kết quả cũ."
+        }
+      ]
+    },
+    "proxy": {
+      "status": "no_match",
+      "blocked": false,
+      "cases": []
+    },
+    "site": {
+      "status": "matched",
+      "blocked": false,
+      "cases": [
+        {
+          "failureId": "open-silk:L-154",
+          "evidenceState": "usable",
+          "blocking": false,
+          "summary": "(TE-1 đợt 4, TE0-5) Sao lưu / khôi phục site (`db/site-backup.ts`) nằm trong lõi nhưng **chưa từng có test**: khôi phục chưa bao giờ được chứng minh (blocker cổ"
+        },
+        {
+          "failureId": "open-silk:L-120",
+          "evidenceState": "reference_only",
+          "blocking": false,
+          "summary": "Đệm tự viết bằng `new Map()`: không hiện ở Bàn soi, không có trần hạn 5 phút, `CACHE=off` không tắt được. Còn 6 chỗ sau khi đã có `defineCache`."
+        }
+      ]
+    },
+    "vps": {
+      "status": "no_match",
+      "blocked": false,
+      "cases": []
+    }
+  }
+}

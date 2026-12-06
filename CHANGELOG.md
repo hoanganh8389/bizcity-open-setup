@@ -5,6 +5,9 @@ Theo [Keep a Changelog](https://keepachangelog.com/); phiên bản theo SemVer k
 
 ## [Chưa phát hành]
 
+### Thêm (FL-06 — preflight thiết lập theo Failure Ledger)
+- 2026-12-07 — <!-- [2026-12-07 10:00 AM Johnny Chu - Chu Hoàng Anh] FL-06 --> `ops/preflight/`: `preflight.sh <thao-tác>` tra bản chụp sổ lỗi open-silk (ghim commit) + kiểm khối `bizcity:failure-ledger@1`; `pass` / `warn` (suy giảm, không phải đạt) / `fail` (thoát 2, không cờ miễn). Chỉ đọc, không mạng. 13 test + 8 đối chứng đỏ (LOCAL; Actions đang khoá billing). Chưa có bài học thiết lập thật trong sổ nên `fail` chưa chặn thao tác thật.
+
 ### Thêm (Lõi trước — bánh xe đóng góp)
 - 2026-11-29 — <!-- [2026-11-29 01:19 AM Johnny Chu - Chu Hoàng Anh] Lõi trước --> khối chung "Lõi trước — bánh xe đóng góp" (`bizcity:loi-truoc@1`, chuẩn `bizcity_core_first@1`) trong AGENTS.md + mẫu PR có ô "Lõi hay app?".
 
