@@ -1,7 +1,9 @@
 # Docker báo `overlay2 … device or resource busy` trên VPS
 <!-- [2026-11-22 11:55 PM Johnny Chu - Chu Hoàng Anh] OPS-VPS — nguyên nhân + lệnh gỡ an toàn; script ops/vps/go-container.sh -->
 
-> **Máy:** VPS cPanel `157.10.53.169` (zalo-hub, Open Kế Toán `/opt/ketoan`, Frappe `/opt/frappe-gitops`). Lỗi này đã gặp ở **mọi** lần thay container (zalo-hub 5/5, Frappe, Open Kế Toán — 2026-09 → 2026-11).
+> **VPS đã đổi sang aaPanel (2026-12-04)** <!-- [2026-12-08 12:55 AM Johnny Chu - Chu Hoàng Anh] OPS-VPS-AAPANEL -->: máy cPanel cũ đã hỏng. Máy hiện tại: aaPanel, SSH `root@157.10.53.169`, web server **OpenLiteSpeed**, mã các site ở `/www/wwwroot/<tên>` (vd `/www/wwwroot/zalo-hub`, `/www/wwwroot/9router`, `/www/wwwroot/huongnguyen.vibeyeu.com.vn`). Những phần dưới nói về cPanel (`vibeyeuc`, `/home/vibeyeuc/…`, userdata Apache, `rebuildhttpdconf`, virtfs / jailshell, Imunify360) là **tư liệu cũ**: proxy tên miền làm ở aaPanel › Website › Reverse proxy; cổng 8088 do OpenLiteSpeed WebAdmin giữ nên ketoan-web chạy `127.0.0.1:8188`. Thư mục `/opt/…` và Docker volume của máy cũ đã mất: kiểm đường dẫn thật trên máy mới trước khi chạy lệnh. **Lỗi trong sổ này do cPanel virtfs gây ra; máy aaPanel không có virtfs.** Gặp lại `overlay2 busy` trên máy mới thì là nguyên nhân khác: dừng, đọc log, đừng chạy lệnh umount `/home/virtfs/…`.
+
+> **Máy (cũ):** VPS cPanel `157.10.53.169` (zalo-hub, Open Kế Toán `/opt/ketoan`, Frappe `/opt/frappe-gitops`). Lỗi này đã gặp ở **mọi** lần thay container (zalo-hub 5/5, Frappe, Open Kế Toán — 2026-09 → 2026-11).
 
 ## 1. Nguyên nhân (đã bắt được 2026-11-22)
 
@@ -57,8 +59,8 @@ bash /opt/open-setup/ops/vps/go-container.sh du-an ketoan && (cd /opt/ketoan && 
 # Frappe (Site Manager) — image chỉ có trên máy
 bash /opt/open-setup/ops/vps/go-container.sh du-an erp && docker compose -p erp -f /opt/frappe-gitops/erp.yaml up -d --pull never
 
-# zalo-hub — theo runbook zalo-hub (thư mục /home/vibeyeuc/zalo-hub)
-bash /opt/open-setup/ops/vps/go-container.sh du-an zalo-hub && (cd /home/vibeyeuc/zalo-hub && docker compose up -d --no-build zalo-hub)
+# zalo-hub — theo runbook zalo-hub (thư mục /www/wwwroot/zalo-hub; máy cũ: /home/vibeyeuc/zalo-hub)  # [2026-12-08 12:55 AM Johnny Chu - Chu Hoàng Anh] OPS-VPS-AAPANEL
+bash /opt/open-setup/ops/vps/go-container.sh du-an zalo-hub && (cd /www/wwwroot/zalo-hub && docker compose up -d --no-build zalo-hub)
 ```
 
 Volume (dữ liệu Postgres, MariaDB, `sites` của Frappe, `zalo_hub_data`) không bị đụng — chỉ container bị gỡ.

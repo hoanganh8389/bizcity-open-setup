@@ -49,11 +49,15 @@ Mỗi lần sửa **có chức năng** một tệp (mã app, script `ops/`, tài
 
 ## Vận hành trên VPS dùng chung
 
-VPS chạy chung với zalo-hub và WordPress. Ba điều cấm:
+VPS chạy chung với zalo-hub, 9router và WordPress multisite.
+
+**Máy hiện tại (từ 2026-12-04): aaPanel** <!-- [2026-12-08 12:55 AM Johnny Chu - Chu Hoàng Anh] OPS-VPS-AAPANEL — máy cPanel cũ đã hỏng -->, SSH `root@157.10.53.169`, web server **OpenLiteSpeed**. Mã các site ở `/www/wwwroot/<tên>` (`/home/vibeyeuc/X` cũ = `/www/wwwroot/X`): `zalo-hub`, `9router`, `huongnguyen.vibeyeu.com.vn`, `ketoan.btnet.vn`, `frappe-placeholder`, `openketoan-placeholder`… Proxy tên miền làm ở aaPanel › Website › Reverse proxy (không còn userdata Apache của cPanel). Cổng 8088 do OpenLiteSpeed WebAdmin giữ ⇒ ketoan-web `127.0.0.1:8188`. Tệp do root scp lên: `chown www:www`.
+
+Điều cấm:
 
 1. Không `systemctl restart docker`.
-2. Không `restartsrv_httpd` khi `httpd -t` chưa đạt.
-3. Không `csf -r` / `firewall-cmd --reload`. Tường lửa là **Imunify360**: container mới nghe cổng nào thì thêm cổng đó vào `FIREWALL.TCP_OUT_IPv4` ([sổ tay §6](docs/van-hanh/CAI-FRAPPE-TREN-VPS.md)).
+2. Không cài nginx / Apache (OpenLiteSpeed giữ cổng 80/443); không khởi động lại OpenLiteSpeed khi chưa kiểm cấu hình trong aaPanel.
+3. Mở cổng tường lửa qua aaPanel › Security, không tắt tường lửa. (Imunify360 / `csf` / `restartsrv_httpd` / virtfs là của máy cPanel cũ — các sổ tay `docs/van-hanh/` còn nhắc là tư liệu.)
 
 ## Khi review PR
 

@@ -4,7 +4,9 @@
 
 > **Đọc trước ([ADR-0001](../adr/ADR-0001-frappe-site-manager-open-ketoan-ung-dung-chung.md)):** từ 2026-11-21, Frappe chỉ chạy **một site quản trị** (Site Manager). **Không** tạo Frappe site / ERPNext cho từng khách nữa. Sổ tay này còn giá trị cho việc dựng Frappe trên VPS và các bài học về tường lửa, proxy. Mục 3 (tạo site cho khách bằng `new-tenant.sh`) chỉ còn là tư liệu của lần thử.
 
-> **Máy:** VPS cPanel `157.10.53.169`, tài khoản cPanel `vibeyeuc`. Máy này **dùng chung** với zalo-hub (Docker) và WordPress multisite.
+> **VPS đã đổi sang aaPanel (2026-12-04)** <!-- [2026-12-08 12:55 AM Johnny Chu - Chu Hoàng Anh] OPS-VPS-AAPANEL -->: máy cPanel cũ đã hỏng. Máy hiện tại: aaPanel, SSH `root@157.10.53.169`, web server **OpenLiteSpeed**, mã các site ở `/www/wwwroot/<tên>` (vd `/www/wwwroot/zalo-hub`, `/www/wwwroot/9router`, `/www/wwwroot/huongnguyen.vibeyeu.com.vn`). Những phần dưới nói về cPanel (`vibeyeuc`, `/home/vibeyeuc/…`, userdata Apache, `rebuildhttpdconf`, virtfs / jailshell, Imunify360) là **tư liệu cũ**: proxy tên miền làm ở aaPanel › Website › Reverse proxy; cổng 8088 do OpenLiteSpeed WebAdmin giữ nên ketoan-web chạy `127.0.0.1:8188`. Thư mục `/opt/…` và Docker volume của máy cũ đã mất: kiểm đường dẫn thật trên máy mới trước khi chạy lệnh.
+
+> **Máy (cũ, trước 2026-12-04):** VPS cPanel `157.10.53.169`, tài khoản cPanel `vibeyeuc`. Máy này **dùng chung** với zalo-hub (Docker) và WordPress multisite.
 > **Cấm:** `systemctl restart docker` (zalo-hub đang chạy). `docker compose up` cho project khác `erp` cũng phải cẩn thận vì lỗi `overlay2 busy`.
 
 ## 1. Hiện trạng đã cài
