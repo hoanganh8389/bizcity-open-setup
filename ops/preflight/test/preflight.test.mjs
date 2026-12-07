@@ -1,11 +1,12 @@
 // [2026-12-07 10:00 AM Johnny Chu - Chu Hoàng Anh] FL-06 — test preflight thiết lập (hợp đồng pass / warn / fail, PHASE-003-FL-PREFLIGHT §2)
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { checkAgents, evaluate } from '../preflight.mjs';
+import { checkAgents, evaluate, maybePrintSupport, shouldShowSupport, supportSeenFile, SUPPORT_LINES, SUPPORT_REPO } from '../preflight.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MAP = { stale_days: 30, operations: { risky: { risk: 'risky', queries: ['a', 'b'] }, normal: { risk: 'normal', queries: ['a'] } } };
@@ -99,4 +100,40 @@ test('FL6-13 CLI: thao tác lạ thoát 2; thao tác hợp lệ thoát 0 và kh�
   assert.equal(ok.status, 0);
   assert.match(ok.stdout, /WARN/);
   assert.doesNotMatch(ok.stdout, /PASS/);
+});
+
+// [2026-12-07 11:10 AM Johnny Chu - Chu Hoàng Anh] GROW-ADR-001 — dòng lời mời ủng hộ: chỉ PASS, chỉ terminal của người, tắt được, một lần, không đổi kết quả
+test('GROW-01 shouldShowSupport: chỉ PASS + terminal; im khi warn / fail / --json / không TTY / CI / OPENSILK_NO_SUPPORT / đã hiện', () => {
+  const base = { status: 'pass', json: false, isTTY: true, env: {} };
+  assert.equal(shouldShowSupport(base), true);
+  for (const o of [{ status: 'warn' }, { status: 'fail' }, { json: true }, { isTTY: false }, { seen: true },
+    { env: { CI: 'true' } }, { env: { CI: '1' } }, { env: { OPENSILK_NO_SUPPORT: '1' } }]) {
+    assert.equal(shouldShowSupport({ ...base, ...o }), false, JSON.stringify(o));
+  }
+  assert.equal(shouldShowSupport({ ...base, env: { CI: 'false', OPENSILK_NO_SUPPORT: '0' } }), true);
+});
+
+test('GROW-02 maybePrintSupport: in một lần cho mỗi sản phẩm, nhớ ở thư mục cấu hình người dùng; lỗi đọc / ghi không làm hỏng preflight', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'support-'));
+  const file = path.join(dir, 'opensilk', 'support-seen.json');
+  const out = []; const log = (l) => out.push(l);
+  const args = { status: 'pass', json: false, isTTY: true, env: {}, log, file, now: NOW };
+  assert.equal(maybePrintSupport(args), true);
+  assert.match(out.join('\n'), new RegExp(`github\.com/${SUPPORT_REPO}`));
+  assert.match(out.join('\n'), /OPENSILK_NO_SUPPORT=1/);
+  assert.ok(JSON.parse(readFileSync(file, 'utf8'))[SUPPORT_REPO]);
+  assert.equal(maybePrintSupport(args), false, 'lần hai không in');
+  const broken = { readFileSync: () => { throw Object.assign(new Error('EACCES'), { code: 'EACCES' }); }, writeFileSync: () => { throw new Error('x'); }, mkdirSync: () => {} };
+  assert.equal(maybePrintSupport({ ...args, fs: broken }), false, 'không đọc được dấu ⇒ không làm phiền, không ném');
+  assert.equal(supportSeenFile({ XDG_CONFIG_HOME: dir }), path.join(dir, 'opensilk', 'support-seen.json'));
+  for (const l of SUPPORT_LINES) assert.doesNotMatch(l, /\d+\s*(stars?|sao)\b|90\s?%|bắt buộc|mở khoá/i, l);
+});
+
+test('GROW-03 CLI: --json và stdout không phải TTY không bao giờ có dòng lời mời; mã thoát không đổi', () => {
+  const run = (...a) => spawnSync('node', [path.join(HERE, '..', 'preflight.mjs'), ...a], { encoding: 'utf8', timeout: 30_000, env: { ...process.env, CI: '', OPENSILK_NO_SUPPORT: '' } });
+  for (const r of [run('proxy.domain'), run('proxy.domain', '--json')]) {
+    assert.equal(r.status, 0);
+    assert.doesNotMatch(r.stdout + r.stderr, /OPENSILK_NO_SUPPORT|tặng Star/);
+  }
+  assert.doesNotThrow(() => JSON.parse(run('proxy.domain', '--json').stdout));
 });
