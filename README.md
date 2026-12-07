@@ -105,6 +105,8 @@ One Business Document. One App. 10 Minutes.
 
 **[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
 
+⭐ [Star OpenSilk on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/bizcity-open-setup/issues) — Built in the open by the OpenSilk maintainers.
+
 <sub>The 90% figure is a design target, not a measured result.</sub>
 
 ## [Clone Everything](https://github.com/hoanganh8389/clone-everything)
@@ -118,6 +120,8 @@ Không cần xây dựng mọi thứ từ đầu. Chỉ cần tập trung vào n
 Phát triển nhanh. Tin cậy. Kết nối xuyên suốt.
 
 **[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+
+⭐ [Star OpenSilk trên GitHub](https://github.com/hoanganh8389/open-silk) · [Báo lỗi](https://github.com/hoanganh8389/bizcity-open-setup/issues) — Được xây dựng công khai bởi nhóm OpenSilk.
 
 <sub>Con số 90% là mục tiêu thiết kế, chưa phải kết quả đo.</sub>
 <!-- opensilk:footer:end -->

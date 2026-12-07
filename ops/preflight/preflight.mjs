@@ -16,8 +16,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // [2026-12-07 11:10 AM Johnny Chu - Chu Hoàng Anh] GROW-ADR-001 — dòng lời mời ủng hộ (opensilk-growth ADR-001): chỉ cho IT ở terminal, một lần, tắt được.
 //   Chữ theo opensilk-growth brand/messaging.json › support.vi.short. Không gọi mạng, không đăng nhập, không kiểm Star, không đổi kết quả / mã thoát.
 export const SUPPORT_REPO = 'hoanganh8389/bizcity-open-setup';
+// [2026-12-07 08:28 PM Johnny Chu - Chu Hoàng Anh] GROW-ADR-001 — chủ 2026-12-07: mọi lời mời Star dẫn về open-silk; "báo lỗi" vẫn về issues của repo này (ADR-001 §2.3a).
+export const STAR_REPO = 'hoanganh8389/open-silk';
 export const SUPPORT_LINES = [
-  `Được xây dựng công khai bởi nhóm OpenSilk — tặng Star hoặc báo lỗi: https://github.com/${SUPPORT_REPO}`,
+  `Được xây dựng công khai bởi nhóm OpenSilk — tặng Star: https://github.com/${STAR_REPO} · báo lỗi: https://github.com/${SUPPORT_REPO}/issues`,
   '(ẩn: OPENSILK_NO_SUPPORT=1)',
 ];
 /** Thư mục cấu hình của người dùng (ngoài repo, ngoài cấu hình máy chủ) để nhớ "đã hiện". */

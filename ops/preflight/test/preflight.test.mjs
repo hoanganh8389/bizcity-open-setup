@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { checkAgents, evaluate, maybePrintSupport, shouldShowSupport, supportSeenFile, SUPPORT_LINES, SUPPORT_REPO } from '../preflight.mjs';
+import { checkAgents, evaluate, maybePrintSupport, shouldShowSupport, supportSeenFile, SUPPORT_LINES, SUPPORT_REPO, STAR_REPO } from '../preflight.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MAP = { stale_days: 30, operations: { risky: { risk: 'risky', queries: ['a', 'b'] }, normal: { risk: 'normal', queries: ['a'] } } };
@@ -119,7 +119,8 @@ test('GROW-02 maybePrintSupport: in một lần cho mỗi sản phẩm, nhớ �
   const out = []; const log = (l) => out.push(l);
   const args = { status: 'pass', json: false, isTTY: true, env: {}, log, file, now: NOW };
   assert.equal(maybePrintSupport(args), true);
-  assert.match(out.join('\n'), new RegExp(`github\.com/${SUPPORT_REPO}`));
+  assert.match(out.join('\n'), new RegExp(`github\\.com/${SUPPORT_REPO}/issues`));
+  assert.match(out.join('\n'), new RegExp(`tặng Star: https://github\\.com/${STAR_REPO}`)); // [2026-12-07 08:28 PM Johnny Chu - Chu Hoàng Anh] GROW-ADR-001 — Star dẫn về open-silk
   assert.match(out.join('\n'), /OPENSILK_NO_SUPPORT=1/);
   assert.ok(JSON.parse(readFileSync(file, 'utf8'))[SUPPORT_REPO]);
   assert.equal(maybePrintSupport(args), false, 'lần hai không in');
