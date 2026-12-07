@@ -1,7 +1,9 @@
 # Đưa Site Manager + openketoan.com lên VPS (từng lệnh)
 <!-- [2026-11-22 11:00 PM Johnny Chu - Chu Hoàng Anh] PHASE-001 W0-2 — sổ tay từng lệnh: vào VPS, git, image Site Manager, site open.bizcity.vn, tên miền openketoan.com; trình tự đã chạy thử trên MariaDB 10.6 + Redis + image này ở máy dev -->
 
-> **Máy:** VPS cPanel `157.10.53.169`, tài khoản cPanel `vibeyeuc`, dùng chung với zalo-hub + WordPress. **Cấm:** `systemctl restart docker`, `docker compose up` cả cụm khác. Gặp `overlay2 … device or resource busy` thì **dừng**, không lặp lệnh.
+> **VPS đã đổi sang aaPanel (2026-12-04)** <!-- [2026-12-08 12:55 AM Johnny Chu - Chu Hoàng Anh] OPS-VPS-AAPANEL -->: máy cPanel cũ đã hỏng. Máy hiện tại: aaPanel, SSH `root@157.10.53.169`, web server **OpenLiteSpeed**, mã các site ở `/www/wwwroot/<tên>` (vd `/www/wwwroot/zalo-hub`, `/www/wwwroot/9router`, `/www/wwwroot/huongnguyen.vibeyeu.com.vn`). Những phần dưới nói về cPanel (`vibeyeuc`, `/home/vibeyeuc/…`, userdata Apache, `rebuildhttpdconf`, virtfs / jailshell, Imunify360) là **tư liệu cũ**: proxy tên miền làm ở aaPanel › Website › Reverse proxy; cổng 8088 do OpenLiteSpeed WebAdmin giữ nên ketoan-web chạy `127.0.0.1:8188`. Thư mục `/opt/…` và Docker volume của máy cũ đã mất: kiểm đường dẫn thật trên máy mới trước khi chạy lệnh.
+>
+> **Máy (cũ, trước 2026-12-04):** VPS cPanel `157.10.53.169`, tài khoản cPanel `vibeyeuc`, dùng chung với zalo-hub + WordPress. **Cấm:** `systemctl restart docker`, `docker compose up` cả cụm khác. Gặp `overlay2 … device or resource busy` thì **dừng**, không lặp lệnh.
 > **Đã chạy thử ở máy dev (2026-11-22):** image ở §2, `new-site --install-app`, vai Operator tự có, `create_operator_user`, gọi REST bằng token, worker chạy việc tạo site.
 > Thứ tự: §1 vào máy + git → §2 image → §3 site `open.bizcity.vn` → §4 Open Kế Toán nhiều site → §5 tên miền → §6 nối hai bên → §7 WordPress.
 

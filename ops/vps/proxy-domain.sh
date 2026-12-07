@@ -8,6 +8,7 @@
 #   bash ops/vps/proxy-domain.sh <miền> <cổng>               vd: proxy-domain.sh open.bizcity.vn 8090
 #   bash ops/vps/proxy-domain.sh --wildcard <miền> <cổng>    miền + *.miền, vd: proxy-domain.sh --wildcard openketoan.com 8088
 #   bash ops/vps/proxy-domain.sh --kiem <miền>               chỉ đọc: vhost / Include / thư mục userdata của miền
+# [2026-12-08 12:55 AM Johnny Chu - Chu Hoàng Anh] OPS-VPS-AAPANEL — CHỈ dành cho máy cPanel cũ (đã hỏng 2026-12-04). Máy aaPanel hiện tại: aaPanel › Website › Reverse proxy; script tự dừng vì không có httpd.conf của cPanel.
 set -uo pipefail
 
 USERDATA=${APACHE_USERDATA:-/etc/apache2/conf.d/userdata}   # biến chỉ để thử ở máy dev
