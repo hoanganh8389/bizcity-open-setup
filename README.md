@@ -16,6 +16,9 @@
 > **Hiện trạng (2026-11-21):** giai đoạn 0. Đã có: Frappe chạy bằng Docker trên VPS ([sổ tay](docs/van-hanh/CAI-FRAPPE-TREN-VPS.md)), tài liệu kiến trúc và phase. **Chưa có** app `bizcity_site_manager`, **chưa có** Provisioning API bên Open Kế Toán (PHASE-039 của repo `open-ketoan`). Lần cài thử ERPNext cho từng khách (`erp.btnet.vn`) là hướng **đã bỏ**, xem [ADR-0001](docs/adr/ADR-0001-frappe-site-manager-open-ketoan-ung-dung-chung.md).
 
 ## Mô hình triển khai
+<!-- [2026-12-07 09:52 PM Johnny Chu - Chu Hoàng Anh] README — nhận mô hình triển khai nhiều site từ README open-ketoan; nêu rõ việc của open-setup: API cho bizcity-web (multisite) dùng thử miễn phí -->
+
+Việc của repo này: **phục vụ API cho bizcity-web (WordPress multisite)** để mỗi blog bấm **Dùng thử miễn phí** nhận một site kế toán riêng. Mỗi email đã xác nhận và một số điện thoại được một site dùng thử ([R-ABUSE-1](docs/00-CANON.md)). README của `open-ketoan` chỉ nói bản cài một công ty và trỏ về đây.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────┐
@@ -56,7 +59,7 @@ Chuyển ứng dụng sang phiên bản mới
 Tất cả site dùng chung mã mới
 ```
 
-Ứng dụng chỉ phục vụ site có lược đồ đúng bản nó cần. Site nâng lỗi dừng riêng, các site khác chạy tiếp. Site Manager hiện trạng thái `upgrading` / `migration_failed` của từng site và không tự chạy migration.
+Ứng dụng chỉ phục vụ site có lược đồ đúng bản nó cần. Site nâng lỗi dừng riêng, các site khác chạy tiếp. Site Manager hiện trạng thái `upgrading` / `migration_failed` của từng site và không tự chạy migration. Bản cài một công ty của Open Kế Toán (`SITE_MODE=single`, mặc định) không đổi gì.
 
 ## Ai làm việc gì
 
