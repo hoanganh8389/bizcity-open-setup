@@ -46,7 +46,7 @@ Luật này được chép vào `AGENTS.md` và `SKILL.md` của cả bốn repo
  claude.ai ── connector BizCity: publish_html(link) ──┐
  Claude Code ── npx @bizcity/html-to-anything <link> --web ────┼──▶ bizcity-web REST  bizcity-web/v1/html-apps
  bizcity.vn/dan-link/ ── ô "Dán link vào đây" ────────┘     (đăng nhập bizcity.vn hoặc khoá biz-…)
-                                                              │  sổ app (DB global): tên, chủ, hạn mức, trạng thái
+                                                              │  sổ app (DB global): tên, chủ, trạng thái
                                                               │  máy chủ gọi máy chủ — khoá ở wp-config, không ra trình duyệt
                                                               ▼
                                          html-host (container Node = html-to-anything chế độ host)
@@ -68,7 +68,7 @@ Luật này được chép vào `AGENTS.md` và `SKILL.md` của cả bốn repo
 
 | Thành phần | Repo | Việc |
 |---|---|---|
-| **html-host** | html-to-anything | Lệnh `html-to-anything host --root /opt/html-apps`: một tiến trình phục vụ nhiều app theo tên máy (`Host`), dùng đúng mã máy chủ và shim đã kiểm ở bản trên máy. API quản trị chỉ nghe ở 127.0.0.1, dùng khoá máy chủ: `create`, `update`, `archive`, `export`. Có hạn mức trang / dữ liệu. Không ghi header `Cookie` vào nhật ký. |
+| **html-host** | html-to-anything | Lệnh `html-to-anything host --root /opt/html-apps`: một tiến trình phục vụ nhiều app theo tên máy (`Host`), dùng đúng mã máy chủ và shim đã kiểm ở bản trên máy. API quản trị chỉ nghe ở 127.0.0.1, dùng khoá máy chủ: `create`, `update`, `archive`, `export`. Không có hạn mức theo gói (Q2); chỉ giữ giới hạn kỹ thuật của hợp đồng (§3.2) và báo động khi đĩa còn dưới 20%. Không ghi header `Cookie` vào nhật ký. |
 | **Sổ app + REST** | bizcity-web | Bảng global `bizcity_html_apps` (tên, `user_id` chủ, nguồn, trạng thái, ngày tạo, ngày dùng cuối). `POST bizcity-web/v1/html-apps {link \| html, name?, data?}` trả `{url, share_url}`. Kiểm tên dùng chung `apps/slug` (một không gian tên với web con). Gọi html-host. |
 | **Chuyển tới html-host** | bizcity-web (`sunrise.php`) | Tên máy nằm trong danh sách app HTML (bản sao cục bộ của sổ, làm mới khi tạo / xoá app) thì chuyển nguyên yêu cầu tới html-host rồi thoát, **trước khi nạp WordPress**. Không phải app HTML thì để luồng cũ. Không sửa cấu hình Apache, nên không phải `restartsrv_httpd`. Khi tải lớn mới chuyển sang `RewriteMap` của Apache. |
 | **Trang vỏ** | html-to-anything (html-host) | `/` của app: thanh tên app, "Ứng dụng do người dùng tạo · Báo vi phạm", và iframe tới `/__content/`. Đặt một cookie **chỉ của tên máy đó** (không có `Domain=`) để nhớ người xem, rồi đưa thẻ người xem cho iframe qua phần `#` của địa chỉ. Không chạy mã của khách. |
@@ -119,7 +119,7 @@ Hai rủi ro khi mã của khách chạy dưới `bizcity.vn`:
 | L2. Không cookie cho nội dung | Nội dung xác thực bằng thẻ `X-H2A-Token` (§3.2). html-host bỏ qua header `Cookie` ở mọi lời gọi tới `/__content/` và `/__h2a/`, không ghi vào nhật ký. Mọi phản hồi của html-host không bao giờ có `Set-Cookie` với `Domain=`. | Cookie đăng nhập WordPress của người xem không bị đọc hay dùng ở phía app. |
 | L3. Giới hạn kết nối | CSP của nội dung thêm `connect-src 'self'` và `form-action 'self'`. Tải script, kiểu chữ, ảnh từ CDN quen (esm.sh, unpkg, cdnjs, jsdelivr, fonts.googleapis.com, fonts.gstatic.com, cdn.tailwindcss.com) vẫn được. Artifact trong Claude cũng bị giới hạn mạng tương tự. | Trang giả không gửi được mật khẩu người dùng gõ vào ra máy chủ của kẻ gian. |
 | L4. Không thoát vỏ | Không cấp `allow-top-navigation` và `allow-popups-to-escape-sandbox`. | Mã khách không đổi được trang ngoài thành trang khác, cửa sổ bật ra vẫn bị sandbox. |
-| L5. Con người | Chỉ tài khoản bizcity.vn đã đăng nhập mới tạo được app. Có hạn mức (Q2). Thanh vỏ luôn hiện "Ứng dụng do người dùng tạo · Báo vi phạm". Báo vi phạm thì khoá ngay, sao lưu rồi mới xử lý (R-DATA-1). Tên chứa `login`, `dang-nhap`, `admin`, `bizcity`, `ngan-hang`, `bank` bị từ chối. | Lừa đảo còn lại (giao diện giống bizcity.vn) được phát hiện và gỡ nhanh. |
+| L5. Con người | Chỉ tài khoản bizcity.vn đã đăng nhập mới tạo được app. Không giới hạn số app (Q2), nhưng mỗi app gắn với một tài khoản để gỡ được khi bị báo vi phạm. Thanh vỏ luôn hiện "Ứng dụng do người dùng tạo · Báo vi phạm". Báo vi phạm thì khoá ngay, sao lưu rồi mới xử lý (R-DATA-1). Tên chứa `login`, `dang-nhap`, `admin`, `bizcity`, `ngan-hang`, `bank` bị từ chối. | Lừa đảo còn lại (giao diện giống bizcity.vn) được phát hiện và gỡ nhanh. |
 
 - **Kiểm trước khi mở cho người ngoài (W004-12):** một trang thử đặt `document.cookie = "x=1; domain=.bizcity.vn"`, gọi `fetch` ra ngoài, đọc `document.cookie`, gọi `top.location = …`. Cả bốn đều phải thất bại, trên Chrome, Safari và Firefox, cả trong iframe lẫn khi mở thẳng `/__content/`. Còn một việc chưa đạt thì **không** bật đường web cho người ngoài.
 - **Rủi ro còn lại chủ đã chấp nhận khi chọn Q1:** một trang giả trông giống bizcity.vn vẫn hiện dưới đúng tên miền thật, chỉ bị L3 và L5 hạn chế chứ không loại bỏ được. Nếu sau này thấy bị lạm dụng, đường lui là chuyển `/__content/` sang một miền riêng mà không phải đổi địa chỉ `<tên>.bizcity.vn` của người dùng.
@@ -139,9 +139,9 @@ Hai rủi ro khi mã của khách chạy dưới `bizcity.vn`:
 
 | Mã | Việc | Repo | Trạng thái |
 |---|---|---|---|
-| W004-1 | Chủ trả lời Q1–Q5 | — | ◐ Q1 xong 2026-12-11 (bizcity.vn); Q2–Q5 chờ |
+| W004-1 | Chủ trả lời Q1–Q5 | — | ◐ Q1, Q2 xong 2026-12-11 (bizcity.vn; không hạn mức); Q3–Q5 chờ |
 | W004-2 | Kiểm wildcard DNS và chứng chỉ của `*.bizcity.vn` đã phủ tên mới. Dựng container html-host chỉ nghe ở 127.0.0.1. Đoạn chuyển trong `sunrise.php`. Không sửa Apache. | VPS, `ops/`, bizcity-web | ☐ |
-| W004-3 | `html-to-anything host` + API quản trị + hạn mức + test | html-to-anything | ☐ |
+| W004-3 | `html-to-anything host` + API quản trị + giới hạn kỹ thuật + báo động đĩa + test | html-to-anything | ☐ |
 | W004-4 | Bảng `bizcity_html_apps`, REST `html-apps`, kiểm tên chung `apps/slug` | bizcity-web | ☐ |
 | W004-5 | Trang vỏ ở `ms_site_not_found` + "Báo vi phạm" | bizcity-web | ☐ |
 | W004-6 | Trang "Dán link" | bizcity-web | ☐ |
@@ -160,7 +160,7 @@ Thứ tự: W004-13 → W004-3 → W004-12 → (W004-2 ∥ W004-4) → W004-5 �
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | Q1 | Miền nội dung (§4) dùng tên nào? | **Đã chốt 2026-12-11: `bizcity.vn`** (vỏ và nội dung cùng `<tên>.bizcity.vn`, cách ly theo §4 L1–L5). |
-| Q2 | Hạn mức miễn phí, và có gắn với gói của `bizcity-llm-router` không? | Miễn phí: 3 app, trang ≤ 2 MB, dữ liệu ≤ 50 MB mỗi app. Gói trả phí nâng hạn mức theo sổ `license_ledger`. |
+| Q2 | Hạn mức miễn phí, và có gắn với gói của `bizcity-llm-router` không? | **Đã chốt 2026-12-11: không hạn mức, cho chạy.** Không giới hạn số app hay dung lượng theo gói, không gắn `license_ledger`. Chỉ giữ giới hạn kỹ thuật của hợp đồng (§3.2: giá trị ≤ 5 MB, mỗi lần gửi ≤ 6 MB, ≤ 10.000 khoá mỗi phạm vi) và báo động đĩa. <!-- [2026-12-11 07:32 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 Q2 — chủ chốt không hạn mức --> |
 | Q3 | Connector claude.ai đặt ở đâu? | Dùng lại cầu MCP của cell (đã có `bizcity/v1/zalo-hub/mcp`), thêm hai công cụ. Không dựng máy chủ MCP thứ hai. |
 | Q4 | Tên app HTML có chung không gian tên với web con và site kế toán không? | Chung. Một `apps/slug` kiểm cả ba, để một tên chỉ trỏ tới một thứ. |
 | Q5 | html-host chạy trên VPS chung hay máy riêng? | VPS chung, trong container, giới hạn RAM và CPU. Tách máy khi số app vượt ngưỡng đo được. |
