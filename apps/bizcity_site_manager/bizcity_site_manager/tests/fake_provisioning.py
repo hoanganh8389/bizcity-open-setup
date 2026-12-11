@@ -130,6 +130,24 @@ def _route(state: FakeState, method: str, p: list[str], body: dict[str, Any]) ->
             if site["status"] != "active":
                 return _err("SITE_STATE_INVALID", 409)
             return 202, {"jobId": _new_job(state, site["siteId"], "reset_owner_password")}
+        # [2026-12-11 11:42 PM Johnny Chu - Chu Hoàng Anh] W05-4 — tên miền riêng
+        if len(p) == 3 and method == "POST" and p[2] == "domains":
+            dom = str(body.get("domain", "")).lower()
+            if "." not in dom or dom.endswith(".btnet.vn"):
+                return _err("SITE_DOMAIN_INVALID", 400)
+            if any(d["domain"] == dom for s in state.sites.values() if s is not site for d in s["domains"]):
+                return _err("SITE_DOMAIN_TAKEN", 409)
+            if not any(d["domain"] == dom for d in site["domains"]):
+                site["domains"].append({"domain": dom, "primary": False})
+            return 200, site
+        if len(p) == 4 and method == "DELETE" and p[2] == "domains":
+            hit = [d for d in site["domains"] if d["domain"] == p[3]]
+            if not hit:
+                return _err("SITE_DOMAIN_UNKNOWN", 404)
+            if hit[0]["primary"]:
+                return _err("SITE_DOMAIN_PRIMARY", 409)
+            site["domains"] = [d for d in site["domains"] if d["domain"] != p[3]]
+            return 200, site
         if len(p) == 3 and method == "PUT" and p[2] == "license":
             site["license"] = {"status": "ok" if str(body.get("key", "")).startswith("biz-") else "missing"}
             return 200, site

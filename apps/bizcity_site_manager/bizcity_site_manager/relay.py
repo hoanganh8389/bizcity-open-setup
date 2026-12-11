@@ -37,6 +37,12 @@ API_ERRORS: dict[str, tuple[int, str]] = {
     "PRODUCT_NOT_FOUND": (404, "Chưa có sản phẩm này."),
     "PRODUCT_NOT_ENABLED": (409, "Sản phẩm này đang tạm tắt."),
     "PRODUCT_INPUT_INVALID": (400, "Thông tin riêng của sản phẩm (product_input) sai khuôn."),
+    # [2026-12-11 11:42 PM Johnny Chu - Chu Hoàng Anh] W05-4: tên miền riêng
+    "SITE_DOMAIN_INVALID": (400, FRIENDLY["SITE_DOMAIN_INVALID"]),
+    "SITE_DOMAIN_UNKNOWN": (404, FRIENDLY["SITE_DOMAIN_UNKNOWN"]),
+    "SITE_DOMAIN_PRIMARY": (409, FRIENDLY["SITE_DOMAIN_PRIMARY"]),
+    "DOMAINS_NOT_SUPPORTED": (409, "Sản phẩm này chưa nhận tên miền riêng."),
+    "WORKSHOP_UNAVAILABLE": (503, "Không nối được tới máy chạy ứng dụng. Thử lại sau ít phút."),
 }
 
 

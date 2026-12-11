@@ -40,6 +40,10 @@ FRIENDLY = {
     "SITE_BACKUP_REQUIRED": "Cần một bản sao lưu mới (trong 24 giờ) trước khi làm việc này.",
     "SITE_LIMIT_REACHED": "Hệ thống tạm đủ số site. Đội vận hành đã được báo.",
     "SITE_NOT_FOUND": "Không tìm thấy site.",
+    # [2026-12-11 11:42 PM Johnny Chu - Chu Hoàng Anh] W05-4: tên miền riêng của khách (bizcity-web workspace)
+    "SITE_DOMAIN_INVALID": "Tên miền không hợp lệ.",
+    "SITE_DOMAIN_UNKNOWN": "Site không có tên miền này.",
+    "SITE_DOMAIN_PRIMARY": "Không bỏ được tên miền chính của site.",
     "PROVISION_KEY_INVALID": "Site Manager chưa được phép gọi Open Kế Toán (khoá Provisioning sai hoặc đã thu hồi).",
     "IDEMPOTENCY_KEY_REUSED": "Lệnh này trùng mã với một lệnh khác. Tạo lại từ đầu.",
     "NETWORK": "Không nối được tới Open Kế Toán. Thử lại sau ít phút.",
@@ -128,6 +132,13 @@ class ProvisioningClient:
     def set_license(self, site_id: str, license_key: str, idempotency_key: str) -> dict[str, Any]:
         """Gắn khoá bản quyền `biz-…` cho site (chỉ để cảnh báo hết hạn, D039-17). Site Manager không lưu khoá này."""
         return self._call("PUT", f"/sites/{_seg(site_id)}/license", {"key": license_key}, idempotency_key)
+
+    # [2026-12-11 11:42 PM Johnny Chu - Chu Hoàng Anh] W05-4 — tên miền riêng của khách (hợp đồng §3: POST /sites/{id}/domains, DELETE /sites/{id}/domains/{domain}); trả Site
+    def add_domain(self, site_id: str, domain: str, idempotency_key: str) -> dict[str, Any]:
+        return self._call("POST", f"/sites/{_seg(site_id)}/domains", {"domain": domain, "primary": False}, idempotency_key)
+
+    def remove_domain(self, site_id: str, domain: str, idempotency_key: str) -> dict[str, Any]:
+        return self._call("DELETE", f"/sites/{_seg(site_id)}/domains/{_seg(domain)}", None, idempotency_key)
 
     # ── nội bộ
     def _call(self, method: str, path: str, body: Any = None, idempotency_key: str | None = None) -> dict[str, Any]:
