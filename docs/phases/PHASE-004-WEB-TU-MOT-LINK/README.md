@@ -1,4 +1,4 @@
-# PHASE-004 — Dán một link, có ngay bản web ở `<tên>.bizcity.vn`
+**Đã chốt 2026-12-11 (theo đề xuất):** **Đã chốt 2026-12-11 (theo đề xuất):** **Đã chốt 2026-12-11 (theo đề xuất):** # PHASE-004 — Dán một link, có ngay bản web ở `<tên>.bizcity.vn`
 <!-- [2026-12-11 05:55 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — khởi tạo: bốn repo "to anything" nhận một link, chạy ngay không hỏi; trả lời "chạy web" ⇒ tạo luôn bản online dưới *.bizcity.vn -->
 
 > **Trạng thái:** Đề xuất, chưa có mã phía máy chủ · **Ngày:** 2026-12-11 · **Người duyệt:** Johnny Chu (Chu Hoàng Anh)
@@ -8,9 +8,7 @@
 
 Người dùng không rành kỹ thuật **chỉ dán một link**. Đó có thể là artifact của Claude, file Excel, ảnh chụp phần mềm hay tài liệu nghiệp vụ. Họ nhận lại một địa chỉ `https://<tên>.bizcity.vn` chạy được ngay, lưu được dữ liệu, gửi bạn bè được. **Không ai hỏi họ "cài trên máy hay chạy trên web".**
 
-## 1. Luật mặc định cho bốn repo "to anything"
-
-| Mã | Một câu | Kiểm bằng |
+## 1. Luật mặc định cho bốn repo "to anything" | Mã | Một câu | Kiểm bằng |
 |---|---|---|
 | R-LINK-1 | Đầu vào bắt buộc duy nhất là **một link** (hoặc một file). Tên, chế độ dữ liệu, cổng đều có mặc định. Không có câu hỏi bắt buộc nào trước khi chạy. | Chạy `<lệnh> <link>` trên máy trống: ra địa chỉ chạy được, không có lời nhắc nào |
 | R-NOASK-1 | AI **không hỏi** "cài máy hay chạy web". Nó tự quyết theo nơi đang chạy (bảng dưới). | Bộ thử của skill: ba lời nhắc mẫu ở §1.1, câu trả lời không có câu hỏi đó |
@@ -90,7 +88,7 @@ Bản trên máy và html-host phục vụ **cùng một hợp đồng**. Nhờ 
 - **Phạm vi:** `u:<người xem>:local`, `shared:local` (`--data shared`), `u:<người xem>:storage`, `shared:storage`.
 - **Giới hạn:** khoá dài 1–200 ký tự, giá trị ≤ 5 MB, ≤ 10.000 khoá mỗi phạm vi, mỗi lần gửi ≤ 6 MB.
 - Đổi hợp đồng thì sửa html-to-anything trước, rồi mới tới html-host.
-- **Bổ sung cho bản web (Q1):** nội dung chạy ở gốc rỗng nên không có cookie. Mọi lời gọi `/__h2a/*` từ nội dung gửi thẻ người xem trong header `X-H2A-Token`. Thẻ do html-host ký, gắn với app và người xem, có hạn dùng. Máy chủ trả `Access-Control-Allow-Origin: *`, chỉ cho header đó, **không** dùng cookie, nên không có CSRF. Bản trên máy giữ cách cũ (cookie) và nhận thêm cách này, để một shim chạy được cả hai nơi. Phần thêm này không phá lời gọi cũ, nên vẫn là `@1`.
+- **Bổ sung cho bản web (Q1):** nội dung chạy ở gốc rỗng nên không có cookie. Mọi lời gọi `/__h2a/*` từ nội dung gửi thẻ người xem trong header `X-H2A-Token` hoặc tham số `t`. Tham số `t` dùng cho `sendBeacon` (không đặt được header) và để lời gọi đơn giản khỏi phải gửi yêu cầu kiểm trước (preflight). Thẻ do html-host ký, gắn với app và người xem, có hạn dùng. Máy chủ trả `Access-Control-Allow-Origin: *`, chỉ cho header đó, **không** dùng cookie, nên không có CSRF. Bản trên máy giữ cách cũ (cookie) và nhận thêm cách này, để một shim chạy được cả hai nơi. Phần thêm này không phá lời gọi cũ, nên vẫn là `@1`.
 - Trong gốc rỗng, `sessionStorage` và `indexedDB` của trình duyệt báo lỗi. Shim phải thay `sessionStorage` bằng bản trong bộ nhớ. Artifact dùng `indexedDB` thì chưa hỗ trợ trên web, và ghi rõ điều này trong README.
 
 ### 3.3 Dữ liệu
@@ -139,7 +137,7 @@ Hai rủi ro khi mã của khách chạy dưới `bizcity.vn`:
 
 | Mã | Việc | Repo | Trạng thái |
 |---|---|---|---|
-| W004-1 | Chủ trả lời Q1–Q5 | — | ◐ Q1, Q2 xong 2026-12-11 (bizcity.vn; không hạn mức); Q3–Q5 chờ |
+| W004-1 | Chủ trả lời Q1–Q5 | — | ☑ 2026-12-11: Q1 bizcity.vn · Q2 không hạn mức · Q3–Q5 theo đề xuất <!-- [2026-12-11 07:36 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 Q3–Q5 — chủ đồng ý đề xuất --> |
 | W004-2 | Kiểm wildcard DNS và chứng chỉ của `*.bizcity.vn` đã phủ tên mới. Dựng container html-host chỉ nghe ở 127.0.0.1. Đoạn chuyển trong `sunrise.php`. Không sửa Apache. | VPS, `ops/`, bizcity-web | ☐ |
 | W004-3 | `html-to-anything host` + API quản trị + giới hạn kỹ thuật + báo động đĩa + test | html-to-anything | ☐ |
 | W004-4 | Bảng `bizcity_html_apps`, REST `html-apps`, kiểm tên chung `apps/slug` | bizcity-web | ☐ |
@@ -155,7 +153,7 @@ Hai rủi ro khi mã của khách chạy dưới `bizcity.vn`:
 
 Thứ tự: W004-13 → W004-3 → W004-12 → (W004-2 ∥ W004-4) → W004-5 → (W004-6 ∥ W004-7 ∥ W004-8). W004-9 và W004-10 làm song song, không chờ máy chủ.
 
-## 7. Câu hỏi chờ chủ
+## 7. Câu hỏi của chủ (đã trả lời hết 2026-12-11)
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
