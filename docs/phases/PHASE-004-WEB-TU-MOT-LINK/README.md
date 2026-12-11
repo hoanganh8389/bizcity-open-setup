@@ -23,7 +23,7 @@ Người dùng không rành kỹ thuật **chỉ dán một link**. Đó có th�
 | AI đang chạy ở đâu | Làm ngay | Câu hiện cho người dùng |
 |---|---|---|
 | claude.ai, ứng dụng Claude (không có cửa sổ lệnh) | **Web**: gọi công cụ `publish_html` của connector BizCity (§3.4) | "Xong. Mở: https://<tên>.bizcity.vn — gửi link này cho bạn bè." |
-| Claude Code, Cursor, Codex, Gemini CLI (có cửa sổ lệnh) | **Trên máy**: `npx html-to-anything <link>` | "Đã mở trên máy bạn. Muốn có địa chỉ online để gửi bạn bè, nói: *đưa lên web*." |
+| Claude Code, Cursor, Codex, Gemini CLI (có cửa sổ lệnh) | **Trên máy**: `npx @bizcity/html-to-anything <link>` | "Đã mở trên máy bạn. Muốn có địa chỉ online để gửi bạn bè, nói: *đưa lên web*." |
 | Người dùng đã nói một trong các từ của R-NOASK-2 | **Web**, ở bất kỳ đâu (máy có cửa sổ lệnh thì chạy `--web`) | như dòng đầu |
 
 Lời nhắc mẫu cho bộ thử của skill:
@@ -35,7 +35,7 @@ Luật này được chép vào `AGENTS.md` và `SKILL.md` của cả bốn repo
 
 ## 2. Hiện trạng (2026-12-11)
 
-- **[html-to-anything](https://github.com/hoanganh8389/html-to-anything) 0.1.0** (repo mới, công khai): một lệnh `npx html-to-anything <link>` chạy artifact trên máy. Dữ liệu `localStorage` và `window.storage` của Claude được lưu vào `data.db` (SQLite có sẵn trong Node). Mỗi link kèm khoá `?k=…`. Có `--share` (link tạm qua cloudflared / localhost.run) và `--lan`. Đã kiểm: 14 bài test máy chủ; Chrome thật với artifact HTML, artifact React và link thật "Bảng chấm điểm CoMiSS" (dữ liệu còn sau khi tải lại). **Chưa có `--web`.** Riêng `--share` chưa chạy thử thật.
+- **[html-to-anything](https://github.com/hoanganh8389/html-to-anything) 0.1.0** (repo mới, công khai): một lệnh `npx @bizcity/html-to-anything <link>` chạy artifact trên máy. Dữ liệu `localStorage` và `window.storage` của Claude được lưu vào `data.db` (SQLite có sẵn trong Node). Mỗi link kèm khoá `?k=…`. Có `--share` (link tạm qua cloudflared / localhost.run) và `--lan`. Đã kiểm: 14 bài test máy chủ; Chrome thật với artifact HTML, artifact React và link thật "Bảng chấm điểm CoMiSS" (dữ liệu còn sau khi tải lại). **Chưa có `--web`.** Riêng `--share` chưa chạy thử thật.
 - **excel-to-anything, screenshot-to-anything, clone-everything:** đầu vào là file hoặc tài liệu trên máy. Đầu ra là app OpenSilk, cần PostgreSQL. Chưa nhận link, chưa có bản web.
 - **`*.bizcity.vn` hôm nay:** là các web con WordPress multisite do `bizcity-web` tạo (site chính của mạng là vibeyeu.vn, bizcity.vn là blog hub). Tên được kiểm bằng `GET bizcity-web/v1/apps/slug` theo mẫu `^[a-z][a-z0-9]{2,19}$`, phải còn trống ở cả `<tên>.bizcity.vn` lẫn `<tên>.openketoan.com`. Tài khoản là người dùng WordPress của bizcity.vn. Khoá `biz-…` do `bizcity-llm-router` cấp (R-KEY-1).
 - **`wp-config.php`** đặt `COOKIE_DOMAIN = '.' + domain`: cookie đăng nhập phủ mọi `*.bizcity.vn`. Điều này quyết định thiết kế ở §4.
@@ -44,7 +44,7 @@ Luật này được chép vào `AGENTS.md` và `SKILL.md` của cả bốn repo
 
 ```
  claude.ai ── connector BizCity: publish_html(link) ──┐
- Claude Code ── npx html-to-anything <link> --web ────┼──▶ bizcity-web REST  bizcity-web/v1/html-apps
+ Claude Code ── npx @bizcity/html-to-anything <link> --web ────┼──▶ bizcity-web REST  bizcity-web/v1/html-apps
  bizcity.vn/dan-link/ ── ô "Dán link vào đây" ────────┘     (đăng nhập bizcity.vn hoặc khoá biz-…)
                                                               │  sổ app (DB global): tên, chủ, hạn mức, trạng thái
                                                               │  máy chủ gọi máy chủ — khoá ở wp-config, không ra trình duyệt
