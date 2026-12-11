@@ -33,6 +33,10 @@ API_ERRORS: dict[str, tuple[int, str]] = {
     "SITE_NOT_FOUND": (404, FRIENDLY["SITE_NOT_FOUND"]),
     "SITE_NOT_ACTIVE": (409, "Phần mềm kế toán đang không chạy (đang tạo, đang khoá hoặc lỗi) — thử lại sau."),
     "SITE_BUSY": (409, FRIENDLY["SITE_BUSY"]),
+    # [2026-12-11 08:25 PM Johnny Chu - Chu Hoàng Anh] W005-3: nhà máy chung — sản phẩm lạ / tắt, productInput sai khuôn
+    "PRODUCT_NOT_FOUND": (404, "Chưa có sản phẩm này."),
+    "PRODUCT_NOT_ENABLED": (409, "Sản phẩm này đang tạm tắt."),
+    "PRODUCT_INPUT_INVALID": (400, "Thông tin riêng của sản phẩm (product_input) sai khuôn."),
 }
 
 

@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:product",
+ "creation": "2026-12-11 20:25:00.000000",
+ "description": "Một sản phẩm của nhà máy (open-setup PHASE-005): xưởng làm hợp đồng bizcity_site_provisioning@1 và luật tạo app của nó. Khoá xưởng nằm ở trường mật khẩu (R-KEY-1).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product",
+  "title",
+  "enabled",
+  "provisioning_url",
+  "provisioning_key",
+  "sec_rules",
+  "trial_rule",
+  "max_sites",
+  "col_rules",
+  "root_domains",
+  "banned_parts"
+ ],
+ "fields": [
+  {
+   "fieldname": "product",
+   "fieldtype": "Data",
+   "label": "Mã sản phẩm",
+   "reqd": 1,
+   "unique": 1,
+   "description": "Chữ thường không dấu: ketoan, vibe, kiot, cake…"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Tên hiện",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Bật",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provisioning_url",
+   "fieldtype": "Data",
+   "label": "Địa chỉ xưởng",
+   "description": "Gốc của /_sites/v1, ví dụ https://admin.openketoan.com hoặc http://127.0.0.1:4401. Trống với ketoan = dùng địa chỉ trong Settings."
+  },
+  {
+   "fieldname": "provisioning_key",
+   "fieldtype": "Password",
+   "label": "Khoá xưởng"
+  },
+  {
+   "fieldname": "sec_rules",
+   "fieldtype": "Section Break",
+   "label": "Luật tạo app"
+  },
+  {
+   "fieldname": "trial_rule",
+   "fieldtype": "Select",
+   "label": "Dùng thử",
+   "options": "one_per_email\nunlimited",
+   "default": "one_per_email",
+   "description": "one_per_email: mỗi email một app. unlimited: không giới hạn (OpenVibe, PHASE-004 Q2)."
+  },
+  {
+   "fieldname": "max_sites",
+   "fieldtype": "Int",
+   "label": "Trần số app",
+   "default": "0",
+   "description": "0 = không trần."
+  },
+  {
+   "fieldname": "col_rules",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "root_domains",
+   "fieldtype": "Small Text",
+   "label": "Tên miền gốc (mỗi dòng một miền)",
+   "description": "Trống với ketoan = dùng bảng tên miền gốc trong Settings."
+  },
+  {
+   "fieldname": "banned_parts",
+   "fieldtype": "Small Text",
+   "label": "Tên không được chứa (mỗi dòng một chữ)",
+   "description": "OpenVibe: login, dang-nhap, admin, bizcity, ngan-hang, bank (PHASE-004 §4 L5)."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-11 20:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bizcity Site Manager",
+ "name": "Bizcity Product",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}

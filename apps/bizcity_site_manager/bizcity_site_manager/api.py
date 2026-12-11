@@ -11,9 +11,13 @@ Không có API key của khách ở đây: khoá `biz-…` thuộc bizcity-llm-r
 
 from __future__ import annotations
 
+import json
+
 import frappe
 
 from bizcity_site_manager import site_manager
+from bizcity_site_manager.catalog import product_key, rule_for
+from bizcity_site_manager.products import check_create, parse_product_input, source_label
 from bizcity_site_manager.provisioning import check_slug
 from bizcity_site_manager.relay import error_body, public_job, ref_matches
 
@@ -35,15 +39,6 @@ def _reserved() -> set[str]:
 	return set(_settings().extra_reserved())
 
 
-def _root_allowed(root_domain: str) -> bool:
-	return root_domain in _settings().enabled_root_domains()
-
-
-def _limit_reached() -> bool:
-	limit = _settings().max_sites
-	return bool(limit) and frappe.db.count("Bizcity Ketoan Site", {"status": ["!=", "deleted"]}) >= limit
-
-
 @frappe.whitelist(methods=["POST"])
 def create_site(
 	full_name: str,
@@ -55,28 +50,43 @@ def create_site(
 	province: str | None = None,
 	external_ref: str | None = None,
 	sample: int | str | bool | None = None,
+	product: str | None = None,
+	product_input: str | dict | None = None,
 ) -> dict:
+	"""Tạo một app cho khách. [2026-12-11 08:25 PM Johnny Chu - Chu Hoàng Anh] W005-3 — `product` (mặc định ketoan: bizcity-web bản cũ không đổi gì)
+	và `product_input` (chuyển nguyên văn cho xưởng thành `productInput`, hợp đồng 1.1.0 §9.2). Luật dùng thử,
+	tên miền gốc, trần số app theo dòng Bizcity Product của sản phẩm."""
 	frappe.only_for(ALLOWED_ROLES)
 	email = (email or "").strip().lower()
 	slug = (slug or "").strip().lower()
 	root_domain = (root_domain or "").strip().lower()
-	if check_slug(slug, _reserved()):
-		return _fail("SITE_SLUG_INVALID")
-	if not _root_allowed(root_domain):
-		return _fail("ROOT_DOMAIN_NOT_ALLOWED")
-	if frappe.db.exists("Bizcity Ketoan Site", slug):
-		return _fail("SITE_SLUG_TAKEN")
-	if _limit_reached():
-		return _fail("SITE_LIMIT_REACHED")
+	product = product_key(product)
+	rule = rule_for(product)
+	if rule is None:
+		return _fail("PRODUCT_NOT_FOUND")
+	try:
+		pinput = parse_product_input(product_input)
+	except ValueError:
+		return _fail("PRODUCT_INPUT_INVALID")
 
 	customer = frappe.db.get_value("Bizcity Site Customer", {"email": email}, "name")
-	if customer and frappe.db.count("Bizcity Ketoan Site", {"customer": customer, "status": ["not in", ["failed", "deleted"]]}):
-		return _fail("TRIAL_EXISTS")
+	customer_live = frappe.db.count("Bizcity Ketoan Site", {"customer": customer, "product": product, "status": ["not in", ["failed", "deleted"]]}) if customer else 0
+	live = frappe.db.count("Bizcity Ketoan Site", {"product": product, "status": ["!=", "deleted"]})
+	code = check_create(rule, slug, root_domain, reserved=_reserved(), live_sites=live, customer_live_sites=customer_live)
+	if code in ("SITE_SLUG_INVALID", "PRODUCT_NOT_ENABLED", "ROOT_DOMAIN_NOT_ALLOWED"):
+		return _fail(code)
+	# Một tên chỉ trỏ tới một thứ, ở mọi sản phẩm (PHASE-004 Q4).
+	if frappe.db.exists("Bizcity Ketoan Site", slug):
+		return _fail("SITE_SLUG_TAKEN")
+	if code:
+		return _fail(code)
 	if not customer:
+		# [2026-12-11 08:50 PM Johnny Chu - Chu Hoàng Anh] W005-3 — thử trên bench: người tạo app OpenVibe thường không có tên công ty (ô bắt buộc của sổ khách) → lấy họ tên, rồi email
+		full_name = (full_name or "").strip() or email
 		customer = frappe.get_doc({
 			"doctype": "Bizcity Site Customer",
 			"full_name": full_name,
-			"company_name": company_name,
+			"company_name": (company_name or "").strip() or full_name,
 			"email": email,
 			"phone": phone,
 			"province": province,
@@ -88,11 +98,14 @@ def create_site(
 		"slug": slug,
 		"root_domain": root_domain,
 		"customer": customer,
+		"product": product,
+		"product_input": json.dumps(pinput, ensure_ascii=False) if pinput else None,
+		"source": source_label(pinput),
 		"sample": 1 if str(sample).lower() in ("1", "true", "yes") else 0,
 	})
 	site.insert(ignore_permissions=True)
 	job = site_manager.start(site.name, "provision")
-	return {"site": site.name, "domain": site.domain, "job": job}
+	return {"site": site.name, "domain": site.domain, "job": job, "product": product}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -106,15 +119,18 @@ def slug_available(slug: str) -> dict:
 
 
 @frappe.whitelist(methods=["GET"])
-def sites_of(external_ref: str) -> list[dict]:
+def sites_of(external_ref: str, product: str | None = None) -> list[dict]:
 	frappe.only_for(ALLOWED_ROLES)
 	customers = frappe.get_all("Bizcity Site Customer", filters={"external_ref": external_ref}, pluck="name")
 	if not customers:
 		return []
+	f = {"customer": ["in", customers], "status": ["!=", "deleted"]}
+	if product:
+		f["product"] = product_key(product)
 	return frappe.get_all(
 		"Bizcity Ketoan Site",
-		filters={"customer": ["in", customers], "status": ["!=", "deleted"]},
-		fields=["slug", "domain", "status", "license_status", "last_backup_at"],
+		filters=f,
+		fields=["slug", "domain", "status", "license_status", "last_backup_at", "product", "source"],  # [2026-12-11 08:25 PM Johnny Chu - Chu Hoàng Anh] W005-3 — + product, source
 		order_by="creation asc",
 	)
 

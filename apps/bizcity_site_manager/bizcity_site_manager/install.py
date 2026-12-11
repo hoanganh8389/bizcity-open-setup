@@ -20,7 +20,24 @@ import frappe
 OPERATOR_ROLE = "Bizcity Site Operator"
 
 
+# [2026-12-11 08:25 PM Johnny Chu - Chu Hoàng Anh] W005-2 — dòng sản phẩm ketoan luôn có (cột product của site là Link tới nó). Không ghi đè dòng đã có.
+def ensure_products() -> None:
+	if not frappe.db.exists("DocType", "Bizcity Product"):
+		return
+	if not frappe.db.exists("Bizcity Product", "ketoan"):
+		frappe.get_doc({
+			"doctype": "Bizcity Product",
+			"product": "ketoan",
+			"title": "Open Kế Toán",
+			"enabled": 1,
+			"trial_rule": "one_per_email",
+			"max_sites": 0,
+		}).insert(ignore_permissions=True)
+		frappe.db.commit()
+
+
 def ensure_roles() -> None:
+	ensure_products()
 	if not frappe.db.exists("Role", OPERATOR_ROLE):
 		frappe.get_doc({"doctype": "Role", "role_name": OPERATOR_ROLE, "desk_access": 0}).insert(ignore_permissions=True)
 		frappe.db.commit()
