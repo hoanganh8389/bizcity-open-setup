@@ -81,6 +81,7 @@ Tất cả site dùng chung mã mới
 | [ADR-0001](docs/adr/ADR-0001-frappe-site-manager-open-ketoan-ung-dung-chung.md) | Vì sao Frappe chỉ là Site Manager và mỗi site một database |
 | [PHASE-001](docs/phases/PHASE-001-CONG-TU-TAO-KE-TOAN/README.md) | App `bizcity_site_manager`: DocType, luồng, các đợt việc |
 | [PHASE-004](docs/phases/PHASE-004-WEB-TU-MOT-LINK/README.md) <!-- [2026-12-11 05:55 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — thêm vào bảng tài liệu --> | Dán một link → bản web ở `<tên>.bizcity.vn`; bốn repo "to anything" chạy ngay, không hỏi "cài máy hay web" |
+| [PHASE-005](docs/phases/PHASE-005-OPENVIBE-NHA-MAY-CHUNG/README.md) <!-- [2026-12-11 07:57 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — thêm vào bảng tài liệu --> | OpenVibe và nhà máy tạo app chung: bizcity-web là cửa trước, open-setup tạo mọi app (Kế Toán, Kiot, Cake, OpenVibe) theo một hợp đồng xưởng |
 | [docs/chuong-trinh/OKT/](docs/chuong-trinh/OKT/README.md) | **Trục điều phối chương trình OKT** (open-pos ⇄ open-ketoan): ADR-OKT-1, roadmap, checklist (nguồn trạng thái duy nhất), phân việc, đánh giá |
 | [docs/van-hanh/CAI-FRAPPE-TREN-VPS.md](docs/van-hanh/CAI-FRAPPE-TREN-VPS.md) | Cài Frappe trên VPS cPanel, các lỗi đã gặp |
 | `open-ketoan` · `docs/phases/PHASE-039-NHIEU-CSDL-SITE-REGISTRY` | Phần việc bên Open Kế Toán và bản hợp đồng Provisioning |

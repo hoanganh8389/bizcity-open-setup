@@ -3,6 +3,7 @@
 
 > **Trạng thái:** Đề xuất, chưa có mã phía máy chủ · **Ngày:** 2026-12-11 · **Người duyệt:** Johnny Chu (Chu Hoàng Anh)
 > **Repo liên quan:** `html-to-anything` (mới), `excel-to-anything`, `screenshot-to-anything`, `clone-everything`, `bizcity-web` (mu-plugin trên bizcity.vn), `bizcity-llm-router`, cell / MCP.
+> **Phần máy chủ chuyển sang [PHASE-005](../PHASE-005-OPENVIBE-NHA-MAY-CHUNG/README.md)** (2026-12-11): sổ app, REST và hợp đồng xưởng đi qua open-setup làm nhà máy chung cho mọi sản phẩm; sản phẩm này tên là **OpenVibe**. PHASE-004 giữ luật dán link, không hỏi (§1) và cách ly nội dung khách (§4). <!-- [2026-12-11 07:57 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — phần máy chủ (sổ app, REST, hợp đồng xưởng) chuyển sang nhà máy chung -->
 
 ## 0. Một câu
 
@@ -142,14 +143,14 @@ Hai rủi ro khi mã của khách chạy dưới `bizcity.vn`:
 | W004-1 | Chủ trả lời Q1–Q5 | — | ☑ 2026-12-11: Q1 bizcity.vn · Q2 không hạn mức · Q3–Q5 theo đề xuất <!-- [2026-12-11 07:36 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 Q3–Q5 — chủ đồng ý đề xuất --> |
 | W004-2 | Kiểm wildcard DNS và chứng chỉ của `*.bizcity.vn` đã phủ tên mới. Dựng container html-host chỉ nghe ở 127.0.0.1. Đoạn chuyển trong `sunrise.php`. Không sửa Apache. | VPS, `ops/`, bizcity-web | ☐ |
 | W004-3 | `html-to-anything host` + API quản trị + giới hạn kỹ thuật + báo động đĩa + test | html-to-anything | ☐ |
-| W004-4 | Bảng `bizcity_html_apps`, REST `html-apps`, kiểm tên chung `apps/slug` | bizcity-web | ☐ |
+| W004-4 | ~~Bảng `bizcity_html_apps`, REST `html-apps`, kiểm tên chung `apps/slug`~~ | bizcity-web | Đã chuyển: W005-2, W005-3, W005-5 (sổ ở nhà máy) |
 | W004-5 | Trang vỏ ở `ms_site_not_found` + "Báo vi phạm" | bizcity-web | ☐ |
 | W004-6 | Trang "Dán link" | bizcity-web | ☐ |
 | W004-7 | `--web` (đăng nhập thiết bị, gửi link + `data.db`) | html-to-anything, bizcity-llm-router (cửa đăng nhập thiết bị) | ☐ |
 | W004-8 | Connector claude.ai: `publish_html`, `list_my_apps`, OAuth | cell / MCP | ☐ |
 | W004-9 | Chép luật §1 vào `AGENTS.md` / `SKILL.md` của 4 repo; bộ thử 3 lời nhắc §1.1 | 4 repo | ☐ (html-to-anything: có trong bản đầu) |
 | W004-10 | Đợt 2: excel / screenshot / clone-everything nhận link (chạy trên máy) | 3 repo | ☐ |
-| W004-11 | Đợt 3: ADR `bizcity_app_provisioning@1` | open-silk, open-setup | ☐ |
+| W004-11 | Đợt 3: ADR `bizcity_app_provisioning@1` | open-silk, open-setup | Đã chuyển: PHASE-005 §3 (một hợp đồng xưởng) |
 | W004-12 | Thử cách ly §4 (bốn việc phải thất bại, ba trình duyệt). Chưa đạt thì không mở cho người ngoài. | html-to-anything (test trình duyệt) | ◐ Chrome + Edge đạt (bản trên máy 0.2.0, cả iframe lẫn mở thẳng); Safari, Firefox chưa thử. <!-- [2026-12-11 Johnny Chu - Chu Hoàng Anh] W004-13 — xong ở html-to-anything 0.2.0; W004-12 qua Chrome + Edge --> |
 | W004-13 | Hợp đồng thêm `X-H2A-Token`, `sessionStorage` trong bộ nhớ, trang vỏ + `/__content/` có CSP sandbox. Làm ở bản trên máy trước, để bản trên máy và bản web chạy y hệt nhau. | html-to-anything | ☑ html-to-anything 0.2.0 (commit d001893) |
 
