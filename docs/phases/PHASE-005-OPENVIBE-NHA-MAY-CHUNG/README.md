@@ -1,7 +1,8 @@
 # PHASE-005 — OpenVibe và nhà máy tạo app chung
 <!-- [2026-12-11 07:57 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — khởi tạo: open-setup là nhà máy tạo app chung cho openketoan, openkiot, opencake, openvibe; bizcity-web là cửa trước chung; openvibe (app HTML ở <tên>.bizcity.vn) là sản phẩm đầu tiên đi theo khuôn mới -->
 
-> **Trạng thái:** Đề xuất, chủ đã duyệt hướng (2026-12-11) · **Người duyệt:** Johnny Chu (Chu Hoàng Anh)
+> **Trạng thái:** Đang làm: W005-4 xong, W005-1 chờ gộp bizcity-platform#135 (2026-12-11) <!-- [2026-12-11 08:10 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — W005-1 ◐ (hợp đồng 1.1.0 bizcity-platform#135, bộ thử ops/kiem-xuong), W005-4 xong (html-to-anything 0.3.0) -->
+> **Duyệt hướng:** chủ đồng ý 2026-12-11 · **Người duyệt:** Johnny Chu (Chu Hoàng Anh)
 > **Repo liên quan:** `open-setup` (Site Manager), `bizcity-web` (mu-plugin trên bizcity.vn), `html-to-anything` (xưởng của OpenVibe), `open-ketoan`, `open-kiot`, `open-cake`.
 > **Nền:** [PHASE-001](../PHASE-001-CONG-TU-TAO-KE-TOAN/README.md) (Site Manager, hợp đồng `bizcity_site_provisioning@1`), [PHASE-004](../PHASE-004-WEB-TU-MOT-LINK/README.md) (dán link, không hỏi; cách ly nội dung khách §4).
 
@@ -46,7 +47,7 @@ Không viết hợp đồng mới. Hợp đồng của open-ketoan (`/_sites/v1`
 | `POST /sites/{id}/export` | tuỳ | Mới. OpenVibe dùng để chủ app tải dữ liệu. |
 
 - `capabilities`: danh sách tên lệnh tuỳ chọn mà xưởng có, ví dụ `["export"]` với OpenVibe, `["owner.reset-password", "license"]` với open-ketoan. Nhà máy chỉ hiện nút cho lệnh có trong danh sách.
-- **Trường riêng của sản phẩm** gửi trong `POST /sites` ở khoá `product_input` (đối tượng tự do, mỗi xưởng tự kiểm). OpenVibe: `{"source": {"link": "…"} | {"html": "…"}, "data": "per-user" | "shared"}`. open-ketoan: `sample`, `company_name` như hôm nay.
+- **Trường riêng của sản phẩm** gửi trong `POST /sites` ở khoá `productInput` (API Frappe của nhà máy nhận `product_input` rồi chuyển nguyên văn) (đối tượng tự do, mỗi xưởng tự kiểm). OpenVibe: `{"source": {"link": "…"} | {"html": "…"}, "data": "per-user" | "shared"}`. open-ketoan: `sample`, `company_name` như hôm nay.
 - Phần thêm này không phá lời gọi cũ, nên vẫn là `@1`. Câu chữ hợp đồng vẫn do open-ketoan giữ (PHASE-039); open-setup giữ bản tóm tắt này và bộ thử hợp đồng chạy được với mọi xưởng.
 - Thay cho việc W004-11 của PHASE-004 (ADR `bizcity_app_provisioning@1`): app OpenSilk của excel / screenshot / clone-everything sau này cũng là một xưởng theo hợp đồng này.
 
@@ -100,10 +101,10 @@ Vì sao làm OpenVibe trước: mới hoàn toàn, không có khách cũ, nên d
 
 | Mã | Việc | Repo | Trạng thái |
 |---|---|---|---|
-| W005-1 | Hợp đồng: `capabilities`, `product_input`, `export` vào bản tóm tắt §3; bộ thử hợp đồng chạy được với mọi xưởng (gọi `/health`, tạo, hỏi việc, khoá, sao lưu, xoá trên xưởng thử) | open-setup | ☐ |
+| W005-1 | Hợp đồng: `capabilities`, `product_input`, `export` vào bản tóm tắt §3; bộ thử hợp đồng chạy được với mọi xưởng (gọi `/health`, tạo, hỏi việc, khoá, sao lưu, xoá trên xưởng thử) | open-setup | ◐ Hợp đồng 1.1.0 (§9 nhiều xưởng) ở bizcity-platform PR #135, chờ gộp. Bộ thử [ops/kiem-xuong](../../../ops/kiem-xuong/README.md): ĐẠT 14/14 với html-host; chưa chạy với Open Kế Toán |
 | W005-2 | DocType `Bizcity Product`; đổi tên sổ thành `Bizcity Site` + cột `product`; patch chép `provisioning_url/key` sang dòng `ketoan`; luật dùng thử và trần theo sản phẩm; test | open-setup | ☐ |
 | W005-3 | API nhà máy nhận `product`, `product_input`; `slug_available` kiểm cả sổ; `sites_of` trả `product` | open-setup | ☐ |
-| W005-4 | html-host làm xưởng: `/_sites/v1` (health, sites, jobs, suspend, resume, backups, delete, export) trên nền `html-to-anything host` (W004-3) | html-to-anything | ☐ |
+| W005-4 | html-host làm xưởng: `/_sites/v1` (health, sites, jobs, suspend, resume, backups, delete, export) trên nền `html-to-anything host` (W004-3) | html-to-anything | ☑ html-to-anything 0.3.0 (commit f3ea80b): `host` + `/_sites/v1`, 30 test máy chủ, thử trình duyệt Chrome + Edge ở `<tên>.localhost` |
 | W005-5 | REST chung `apps/{sản phẩm}/*` + `apps/mine`; driver nhận `product`; `ketoan/*` thành bí danh | bizcity-web | ☐ |
 | W005-6 | Chuyển tên máy OpenVibe tới html-host ở `sunrise.php` (thay W004-2 phần sunrise) | bizcity-web | ☐ |
 | W005-7 | Thẻ OpenVibe ở trang một cửa + trang "Dán link" (thay W004-6) | bizcity-web | ☐ |
