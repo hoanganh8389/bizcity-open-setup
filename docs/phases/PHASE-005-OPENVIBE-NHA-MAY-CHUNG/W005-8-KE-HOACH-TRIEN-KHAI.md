@@ -90,10 +90,11 @@ docker run -d --name html-host --restart unless-stopped --memory 512m --cpus 1 \
 docker network connect <mạng của cụm Frappe> html-host     # Site Manager gọi http://html-host:4401, cổng quản trị không ra máy
 ```
 
+- html-host cần Node ≥ 22.13 (`node:sqlite`): kiểm `docker run --rm node:22-alpine node -v` trước.
 - Cổng app `4400` chỉ mở ở `127.0.0.1` (sunrise gọi); cổng quản trị `4401` không mở ra máy, chỉ trong mạng Docker của Site Manager.
 - `/www/html-apps` chứa sổ + app + bản sao lưu: đưa vào lịch sao lưu của máy.
 
-**Kiểm:** `curl -s -H 'Host: khongco.bizcity.vn' http://127.0.0.1:4400/` → trang "Không có ứng dụng ở địa chỉ này"; trong container backend của Frappe: `curl -s http://html-host:4401/_sites/v1/health -H "Authorization: Bearer $KEY"` → `{"status":"ok", "capabilities":["export"], ...}`.
+**Kiểm:** `curl -s -H 'Host: khongco.bizcity.vn' http://127.0.0.1:4400/` → trang "Không có ứng dụng ở địa chỉ này"; trong container backend của Frappe: `curl -s http://html-host:4401/_sites/v1/health -H "Authorization: Bearer $KEY"` → JSON có `"contract":"bizcity_site_provisioning@1"`, `"appVersion":"0.3.0"`, `"capabilities":["export"]`, `"disk":{… "low":false}`.
 **Lùi:** `docker rm -f html-host` (chưa có app nào).
 
 ## 3. Dòng `vibe` + bộ thử hợp đồng
