@@ -142,7 +142,7 @@ Hai rủi ro khi mã của khách chạy dưới `bizcity.vn`:
 |---|---|---|---|
 | W004-1 | Chủ trả lời Q1–Q5 | — | ☑ 2026-12-11: Q1 bizcity.vn · Q2 không hạn mức · Q3–Q5 theo đề xuất <!-- [2026-12-11 07:36 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 Q3–Q5 — chủ đồng ý đề xuất --> |
 | W004-2 | Kiểm wildcard DNS và chứng chỉ của `*.bizcity.vn` đã phủ tên mới. Dựng container html-host chỉ nghe ở 127.0.0.1. Đoạn chuyển trong `sunrise.php`. Không sửa Apache. | VPS, `ops/`, bizcity-web | ☐ |
-| W004-3 | `html-to-anything host` + API quản trị + giới hạn kỹ thuật + báo động đĩa + test | html-to-anything | ☐ |
+| W004-3 | `html-to-anything host` + API quản trị + giới hạn kỹ thuật + báo động đĩa + test | html-to-anything | ☑ html-to-anything 0.3.0 `host` (cùng W005-4) <!-- [2026-12-11 08:10 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — W005-1 ◐ (hợp đồng 1.1.0 bizcity-platform#135, bộ thử ops/kiem-xuong), W005-4 xong (html-to-anything 0.3.0) --> |
 | W004-4 | ~~Bảng `bizcity_html_apps`, REST `html-apps`, kiểm tên chung `apps/slug`~~ | bizcity-web | Đã chuyển: W005-2, W005-3, W005-5 (sổ ở nhà máy) |
 | W004-5 | Trang vỏ ở `ms_site_not_found` + "Báo vi phạm" | bizcity-web | ☐ |
 | W004-6 | Trang "Dán link" | bizcity-web | ☐ |
