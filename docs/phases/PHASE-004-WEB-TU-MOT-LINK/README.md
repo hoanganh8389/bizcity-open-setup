@@ -1,4 +1,4 @@
-**Đã chốt 2026-12-11 (theo đề xuất):** **Đã chốt 2026-12-11 (theo đề xuất):** **Đã chốt 2026-12-11 (theo đề xuất):** # PHASE-004 — Dán một link, có ngay bản web ở `<tên>.bizcity.vn`
+# PHASE-004 — Dán một link, có ngay bản web ở `<tên>.bizcity.vn`
 <!-- [2026-12-11 05:55 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — khởi tạo: bốn repo "to anything" nhận một link, chạy ngay không hỏi; trả lời "chạy web" ⇒ tạo luôn bản online dưới *.bizcity.vn -->
 
 > **Trạng thái:** Đề xuất, chưa có mã phía máy chủ · **Ngày:** 2026-12-11 · **Người duyệt:** Johnny Chu (Chu Hoàng Anh)
@@ -8,7 +8,9 @@
 
 Người dùng không rành kỹ thuật **chỉ dán một link**. Đó có thể là artifact của Claude, file Excel, ảnh chụp phần mềm hay tài liệu nghiệp vụ. Họ nhận lại một địa chỉ `https://<tên>.bizcity.vn` chạy được ngay, lưu được dữ liệu, gửi bạn bè được. **Không ai hỏi họ "cài trên máy hay chạy trên web".**
 
-## 1. Luật mặc định cho bốn repo "to anything" | Mã | Một câu | Kiểm bằng |
+## 1. Luật mặc định cho bốn repo "to anything"
+
+| Mã | Một câu | Kiểm bằng |
 |---|---|---|
 | R-LINK-1 | Đầu vào bắt buộc duy nhất là **một link** (hoặc một file). Tên, chế độ dữ liệu, cổng đều có mặc định. Không có câu hỏi bắt buộc nào trước khi chạy. | Chạy `<lệnh> <link>` trên máy trống: ra địa chỉ chạy được, không có lời nhắc nào |
 | R-NOASK-1 | AI **không hỏi** "cài máy hay chạy web". Nó tự quyết theo nơi đang chạy (bảng dưới). | Bộ thử của skill: ba lời nhắc mẫu ở §1.1, câu trả lời không có câu hỏi đó |
@@ -159,6 +161,6 @@ Thứ tự: W004-13 → W004-3 → W004-12 → (W004-2 ∥ W004-4) → W004-5 �
 |---|---|---|
 | Q1 | Miền nội dung (§4) dùng tên nào? | **Đã chốt 2026-12-11: `bizcity.vn`** (vỏ và nội dung cùng `<tên>.bizcity.vn`, cách ly theo §4 L1–L5). |
 | Q2 | Hạn mức miễn phí, và có gắn với gói của `bizcity-llm-router` không? | **Đã chốt 2026-12-11: không hạn mức, cho chạy.** Không giới hạn số app hay dung lượng theo gói, không gắn `license_ledger`. Chỉ giữ giới hạn kỹ thuật của hợp đồng (§3.2: giá trị ≤ 5 MB, mỗi lần gửi ≤ 6 MB, ≤ 10.000 khoá mỗi phạm vi) và báo động đĩa. <!-- [2026-12-11 07:32 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 Q2 — chủ chốt không hạn mức --> |
-| Q3 | Connector claude.ai đặt ở đâu? | Dùng lại cầu MCP của cell (đã có `bizcity/v1/zalo-hub/mcp`), thêm hai công cụ. Không dựng máy chủ MCP thứ hai. |
-| Q4 | Tên app HTML có chung không gian tên với web con và site kế toán không? | Chung. Một `apps/slug` kiểm cả ba, để một tên chỉ trỏ tới một thứ. |
-| Q5 | html-host chạy trên VPS chung hay máy riêng? | VPS chung, trong container, giới hạn RAM và CPU. Tách máy khi số app vượt ngưỡng đo được. |
+| Q3 | Connector claude.ai đặt ở đâu? | **Đã chốt 2026-12-11 (theo đề xuất):** Dùng lại cầu MCP của cell (đã có `bizcity/v1/zalo-hub/mcp`), thêm hai công cụ. Không dựng máy chủ MCP thứ hai. |
+| Q4 | Tên app HTML có chung không gian tên với web con và site kế toán không? | **Đã chốt 2026-12-11 (theo đề xuất):** Chung. Một `apps/slug` kiểm cả ba, để một tên chỉ trỏ tới một thứ. |
+| Q5 | html-host chạy trên VPS chung hay máy riêng? | **Đã chốt 2026-12-11 (theo đề xuất):** VPS chung, trong container, giới hạn RAM và CPU. Tách máy khi số app vượt ngưỡng đo được. |
