@@ -150,8 +150,8 @@ Hai rủi ro khi mã của khách chạy dưới `bizcity.vn`:
 | W004-9 | Chép luật §1 vào `AGENTS.md` / `SKILL.md` của 4 repo; bộ thử 3 lời nhắc §1.1 | 4 repo | ☐ (html-to-anything: có trong bản đầu) |
 | W004-10 | Đợt 2: excel / screenshot / clone-everything nhận link (chạy trên máy) | 3 repo | ☐ |
 | W004-11 | Đợt 3: ADR `bizcity_app_provisioning@1` | open-silk, open-setup | ☐ |
-| W004-12 | Thử cách ly §4 (bốn việc phải thất bại, ba trình duyệt). Chưa đạt thì không mở cho người ngoài. | html-to-anything (test trình duyệt) | ☐ |
-| W004-13 | Hợp đồng thêm `X-H2A-Token`, `sessionStorage` trong bộ nhớ, trang vỏ + `/__content/` có CSP sandbox. Làm ở bản trên máy trước, để bản trên máy và bản web chạy y hệt nhau. | html-to-anything | ☐ |
+| W004-12 | Thử cách ly §4 (bốn việc phải thất bại, ba trình duyệt). Chưa đạt thì không mở cho người ngoài. | html-to-anything (test trình duyệt) | ◐ Chrome + Edge đạt (bản trên máy 0.2.0, cả iframe lẫn mở thẳng); Safari, Firefox chưa thử. <!-- [2026-12-11 Johnny Chu - Chu Hoàng Anh] W004-13 — xong ở html-to-anything 0.2.0; W004-12 qua Chrome + Edge --> |
+| W004-13 | Hợp đồng thêm `X-H2A-Token`, `sessionStorage` trong bộ nhớ, trang vỏ + `/__content/` có CSP sandbox. Làm ở bản trên máy trước, để bản trên máy và bản web chạy y hệt nhau. | html-to-anything | ☑ html-to-anything 0.2.0 (commit d001893) |
 
 Thứ tự: W004-13 → W004-3 → W004-12 → (W004-2 ∥ W004-4) → W004-5 → (W004-6 ∥ W004-7 ∥ W004-8). W004-9 và W004-10 làm song song, không chờ máy chủ.
 
