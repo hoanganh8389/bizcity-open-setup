@@ -16,9 +16,9 @@ import json
 import frappe
 
 from bizcity_site_manager import site_manager
-from bizcity_site_manager.catalog import product_key, rule_for
+from bizcity_site_manager.catalog import client_for, product_key, rule_for
 from bizcity_site_manager.products import check_create, parse_product_input, source_label
-from bizcity_site_manager.provisioning import check_slug
+from bizcity_site_manager.provisioning import ProvisioningError, check_slug
 from bizcity_site_manager.relay import error_body, public_job, ref_matches
 
 ALLOWED_ROLES = ("System Manager", "Bizcity Site Operator")
@@ -184,3 +184,48 @@ def job_status(job: str, external_ref: str | None = None) -> dict:
 		error_message=d.error_message,
 		owner=owner,
 	)
+
+
+# [2026-12-11 11:42 PM Johnny Chu - Chu Hoàng Anh] W05-4 — tên miền riêng của khách (bizcity-web workspace, PHASE-05 Y4): ketoan.tranghana.vn → abc.openketoan.com.
+# bizcity-web đã kiểm DNS về máy trước khi gọi; ở đây chỉ kiểm khách đúng chủ site rồi chuyển lệnh hợp đồng sang xưởng của sản phẩm (đồng bộ, trả Site).
+def _own_site(site: str, external_ref: str):
+	row = frappe.db.get_value("Bizcity Ketoan Site", site, ["customer", "status", "site_id", "product"], as_dict=True) if site else None
+	stored = frappe.db.get_value("Bizcity Site Customer", row.customer, "external_ref") if row and row.customer else None
+	if not row or not ref_matches(stored, external_ref) or row.status == "deleted":
+		return None, _fail("SITE_NOT_FOUND")
+	if row.status not in ("active", "suspended") or not row.site_id:
+		return None, _fail("SITE_NOT_ACTIVE")
+	return row, None
+
+
+def _domain_call(row, fn: str, domain: str) -> dict:
+	try:
+		out = getattr(client_for(row.product), fn)(row.site_id, domain, frappe.generate_hash(length=32))
+	except ProvisioningError as e:
+		if e.code in ("NOT_FOUND", "HTTP_404", "HTTP_405"):
+			return _fail("DOMAINS_NOT_SUPPORTED")
+		if e.code == "NETWORK":
+			return _fail("WORKSHOP_UNAVAILABLE")
+		return _fail(e.code)
+	return {"domains": out.get("domains") or []}
+
+
+@frappe.whitelist(methods=["POST"])
+def add_domain(site: str, domain: str, external_ref: str) -> dict:
+	frappe.only_for(ALLOWED_ROLES)
+	row, err = _own_site(site, external_ref)
+	if err:
+		return err
+	domain = (domain or "").strip().lower()
+	if not domain or "." not in domain or len(domain) > 253:
+		return _fail("SITE_DOMAIN_INVALID")
+	return _domain_call(row, "add_domain", domain)
+
+
+@frappe.whitelist(methods=["POST"])
+def remove_domain(site: str, domain: str, external_ref: str) -> dict:
+	frappe.only_for(ALLOWED_ROLES)
+	row, err = _own_site(site, external_ref)
+	if err:
+		return err
+	return _domain_call(row, "remove_domain", (domain or "").strip().lower())

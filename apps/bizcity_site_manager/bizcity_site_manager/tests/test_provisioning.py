@@ -121,6 +121,23 @@ class ClientTest(unittest.TestCase):
         site = self.c.set_license(out["siteId"], "biz-" + "0" * 32, ulid())
         self.assertEqual(site["license"]["status"], "ok")
 
+    # [2026-12-11 11:42 PM Johnny Chu - Chu Hoàng Anh] W05-4
+    def test_ten_mien_rieng_them_bo(self) -> None:
+        a = self.c.create_site(self._body("anphat"), ulid())["siteId"]
+        b = self.c.create_site(self._body("binhminh"), ulid())["siteId"]
+        site = self.c.add_domain(a, "ketoan.tranghana.vn", ulid())
+        self.assertIn({"domain": "ketoan.tranghana.vn", "primary": False}, site["domains"])
+        with self.assertRaises(ProvisioningError) as e:
+            self.c.add_domain(b, "ketoan.tranghana.vn", ulid())
+        self.assertEqual(e.exception.code, "SITE_DOMAIN_TAKEN")
+        with self.assertRaises(ProvisioningError) as e:
+            self.c.remove_domain(a, "anphat.btnet.vn", ulid())
+        self.assertEqual(e.exception.code, "SITE_DOMAIN_PRIMARY")
+        with self.assertRaises(ProvisioningError) as e:
+            self.c.remove_domain(b, "ketoan.tranghana.vn", ulid())
+        self.assertEqual(e.exception.code, "SITE_DOMAIN_UNKNOWN")
+        self.assertEqual(len(self.c.remove_domain(a, "ketoan.tranghana.vn", ulid())["domains"]), 1)
+
     def test_mat_mang_bao_cau_de_hieu(self) -> None:
         s = socket.socket()
         s.bind(("127.0.0.1", 0))

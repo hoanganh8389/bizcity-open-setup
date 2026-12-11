@@ -5,6 +5,12 @@ Theo [Keep a Changelog](https://keepachangelog.com/); phiên bản theo SemVer k
 
 ## [Chưa phát hành]
 
+### Thêm (bizcity-web W05-4 — tên miền riêng cho app)
+<!-- [2026-12-12 12:00 AM Johnny Chu - Chu Hoàng Anh] W05-4 — add_domain / remove_domain -->
+
+- Site Manager: API `add_domain` / `remove_domain` (site, domain, external_ref). Chỉ chủ của site gọi được, và site phải đang chạy hoặc tạm khoá. Gọi xưởng `POST` / `DELETE /sites/{id}/domains` theo hợp đồng `bizcity_site_provisioning@1`.
+- Lỗi mới: `SITE_DOMAIN_INVALID`, `SITE_DOMAIN_UNKNOWN`, `SITE_DOMAIN_PRIMARY`, `DOMAINS_NOT_SUPPORTED` (xưởng chưa có lệnh tên miền) và `WORKSHOP_UNAVAILABLE` (không gọi được xưởng).
+
 ### Thêm (GROW-ADR-001 bước 2 — dòng lời mời ủng hộ ở preflight)
 - 2026-12-07 — <!-- [2026-12-07 08:28 PM Johnny Chu - Chu Hoàng Anh] GROW-ADR-001 --> Chủ chốt: mọi lời mời Star dẫn về **open-silk**. Dòng preflight: "tặng Star: github.com/hoanganh8389/open-silk · báo lỗi: …/bizcity-open-setup/issues". README thêm dòng footer sinh từ opensilk-growth (ADR-001 đã duyệt).
 - 2026-12-07 — <!-- [2026-12-07 11:10 AM Johnny Chu - Chu Hoàng Anh] GROW-ADR-001 --> `ops/preflight`: khi `PASS` ở terminal, in một lần dòng "tặng Star hoặc báo lỗi" trỏ về repo này (opensilk-growth ADR-001, chỉ màn của IT). Tắt bằng `OPENSILK_NO_SUPPORT=1`; im khi `--json`, `CI`, không phải TTY. Kết quả, mã thoát, `--json` không đổi; không mạng, không đăng nhập, không kiểm Star. 3 test mới (GROW-01…03).
