@@ -12,6 +12,7 @@ import json
 import frappe
 from frappe.utils import get_datetime, now_datetime
 
+from bizcity_site_manager.catalog import client_for, product_key, workshops
 from bizcity_site_manager.provisioning import ProvisioningError
 from bizcity_site_manager.relay import owner_from_result, poll_job
 
@@ -52,13 +53,14 @@ def run(provision_job: str) -> None:
 	settings = frappe.get_single(SETTINGS)
 	job.db_set("attempts", (job.attempts or 0) + 1)
 	try:
-		client = settings.client()
+		# [2026-12-11 08:25 PM Johnny Chu - Chu Hoàng Anh] W005-3 — xưởng của sản phẩm (ketoan chưa có dòng riêng: địa chỉ trong Settings)
+		client = client_for(site.get("product"))
 		if job.kind == "provision":
 			out = client.create_site(_create_body(site), job.idempotency_key)
 			site.db_set({"site_id": out["siteId"], "status": "provisioning", "last_error": None})
 		else:
 			if not site.site_id:
-				raise ProvisioningError("SITE_NOT_FOUND", 404, "site chưa có mã bên Open Kế Toán")
+				raise ProvisioningError("SITE_NOT_FOUND", 404, "site chưa có mã bên xưởng")
 			out = getattr(client, job.kind)(site.site_id, job.idempotency_key)
 		job.db_set({"remote_job_id": out["jobId"], "status": "running"})
 		frappe.db.commit()
@@ -93,7 +95,6 @@ def _create_body(site) -> dict:
 	body = {
 		"slug": site.slug,
 		"domain": site.domain,
-		"displayName": cust.company_name,
 		"owner": {"email": cust.email, "name": cust.full_name, "phone": cust.phone or ""},
 	}
 	if cust.external_ref:
@@ -101,6 +102,15 @@ def _create_body(site) -> dict:
 	# [2026-11-22 08:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-001 B2 — nạp dữ liệu mẫu khi khách xin (bizcity-web luôn gửi sample = 1, D02-8)
 	if site.get("sample"):
 		body["sample"] = True
+	# [2026-12-11 08:25 PM Johnny Chu - Chu Hoàng Anh] W005-3 — trường riêng của sản phẩm, chuyển nguyên văn (hợp đồng 1.1.0 §9.2)
+	pinput = json.loads(site.product_input) if site.get("product_input") else None
+	if pinput:
+		body["productInput"] = pinput
+	# Tên hiện: kế toán = tên công ty (như cũ); sản phẩm khác = productInput.title, không có thì để xưởng tự đặt (OpenVibe lấy tiêu đề trang).
+	if product_key(site.get("product")) == "ketoan":
+		body["displayName"] = cust.company_name
+	elif pinput and isinstance(pinput.get("title"), str) and pinput["title"].strip():
+		body["displayName"] = pinput["title"].strip()[:120]
 	return body
 
 
@@ -154,12 +164,19 @@ def refresh(site, remote: dict) -> None:
 
 
 def sync_all() -> None:
-	"""Việc mỗi giờ (hooks.py): đọc toàn bộ registry theo trang, cập nhật site đã biết. Site lạ chỉ ghi nhật ký."""
-	settings = frappe.get_single(SETTINGS)
-	if not settings.provisioning_url:
-		return
-	client = settings.client()
-	known = {r.site_id: r.name for r in frappe.get_all(SITE, fields=["name", "site_id"], filters={"site_id": ["is", "set"]})}
+	"""Việc mỗi giờ (hooks.py): đọc toàn bộ registry của từng xưởng theo trang, cập nhật site đã biết. Site lạ chỉ ghi nhật ký.
+	[2026-12-11 08:25 PM Johnny Chu - Chu Hoàng Anh] W005-3 — một lượt cho mỗi sản phẩm có xưởng; lỗi của một xưởng không chặn xưởng khác."""
+	for key in workshops():
+		try:
+			_sync_product(key)
+		except ProvisioningError as e:
+			frappe.log_error(title=f"Site Manager: đồng bộ {key} lỗi {e.code}", message=e.detail)
+
+
+def _sync_product(key: str) -> None:
+	client = client_for(key)
+	filters = {"site_id": ["is", "set"], "product": key}
+	known = {r.site_id: r.name for r in frappe.get_all(SITE, fields=["name", "site_id"], filters=filters)}
 	cursor = None
 	unknown = []
 	while True:
@@ -175,7 +192,7 @@ def sync_all() -> None:
 			break
 	frappe.db.commit()
 	if unknown:
-		frappe.log_error(title="Site Manager: site có ở Open Kế Toán, chưa có ở Site Manager", message=", ".join(unknown))
+		frappe.log_error(title=f"Site Manager: site có ở xưởng {key}, chưa có ở Site Manager", message=", ".join(unknown))
 
 
 def _dt(value):

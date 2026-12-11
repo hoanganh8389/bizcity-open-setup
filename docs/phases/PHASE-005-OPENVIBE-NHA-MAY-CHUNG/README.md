@@ -67,6 +67,8 @@ API của nhà máy (cửa REST của Frappe, chỉ vai `Bizcity Site Operator` 
 - `slug_available(slug)`: kiểm trong **cả sổ**, mọi sản phẩm (PHASE-004 Q4: một tên chỉ trỏ tới một thứ). bizcity-web còn kiểm thêm web con WordPress như hôm nay.
 - `job_status`, `sites_of(external_ref)`: trả thêm `product`. `sites_of` là nguồn cho trang "App của tôi".
 - Luật `TRIAL_EXISTS` và `SITE_LIMIT_REACHED` đọc từ dòng Bizcity Product, không còn cứng cho kế toán. OpenVibe: `unlimited`, không trần (PHASE-004 Q2).
+- Khách không có tên công ty (người tạo app OpenVibe): sổ khách lấy họ tên, rồi email. Tên hiện gửi cho xưởng: Kế Toán = tên công ty như cũ; sản phẩm khác = `productInput.title`, không có thì xưởng tự đặt (OpenVibe lấy tiêu đề trang). Thấy khi thử trên bench.
+- Dòng `ketoan` để trống địa chỉ xưởng, tên miền gốc hay trần số app thì dùng giá trị trong Settings, nên nâng cấp không đổi gì với Kế Toán và không chép khoá.
 
 ## 5. Cửa trước: REST chung trong bizcity-web
 
@@ -102,8 +104,8 @@ Vì sao làm OpenVibe trước: mới hoàn toàn, không có khách cũ, nên d
 | Mã | Việc | Repo | Trạng thái |
 |---|---|---|---|
 | W005-1 | Hợp đồng: `capabilities`, `product_input`, `export` vào bản tóm tắt §3; bộ thử hợp đồng chạy được với mọi xưởng (gọi `/health`, tạo, hỏi việc, khoá, sao lưu, xoá trên xưởng thử) | open-setup | ◐ Hợp đồng 1.1.0 (§9 nhiều xưởng) ở bizcity-platform PR #135, chờ gộp. Bộ thử [ops/kiem-xuong](../../../ops/kiem-xuong/README.md): ĐẠT 14/14 với html-host; chưa chạy với Open Kế Toán |
-| W005-2 | DocType `Bizcity Product`; đổi tên sổ thành `Bizcity Site` + cột `product`; patch chép `provisioning_url/key` sang dòng `ketoan`; luật dùng thử và trần theo sản phẩm; test | open-setup | ☐ |
-| W005-3 | API nhà máy nhận `product`, `product_input`; `slug_available` kiểm cả sổ; `sites_of` trả `product` | open-setup | ☐ |
+| W005-2 | DocType `Bizcity Product`; đổi tên sổ thành `Bizcity Site` + cột `product`; patch chép `provisioning_url/key` sang dòng `ketoan`; luật dùng thử và trần theo sản phẩm; test | open-setup | ☑ trừ phần đổi tên sổ (xem D005-3). `Bizcity Product`, cột `product` / `product_input` / `source`, patch `v0_2.product_catalog`, luật trong `products.py` (14 test Python thuần) <!-- [2026-12-11 08:55 PM Johnny Chu - Chu Hoàng Anh] W005-2/3 — danh mục sản phẩm + luật theo sản phẩm; thử trên bench Frappe v15.125.0 nâng từ main: ĐẠT 21/21 --> |
+| W005-3 | API nhà máy nhận `product`, `product_input`; `slug_available` kiểm cả sổ; `sites_of` trả `product` | open-setup | ☑ `create_site(product, product_input)`, `sites_of(product)`, `sync_all` theo từng xưởng. Thử trên bench: [ops/site-manager/thu_nha_may.py](../../../ops/site-manager/thu_nha_may.py) ĐẠT 21/21 (tạo hai app OpenVibe thật qua html-host; luồng Kế Toán giữ nguyên) |
 | W005-4 | html-host làm xưởng: `/_sites/v1` (health, sites, jobs, suspend, resume, backups, delete, export) trên nền `html-to-anything host` (W004-3) | html-to-anything | ☑ html-to-anything 0.3.0 (commit f3ea80b): `host` + `/_sites/v1`, 30 test máy chủ, thử trình duyệt Chrome + Edge ở `<tên>.localhost` |
 | W005-5 | REST chung `apps/{sản phẩm}/*` + `apps/mine`; driver nhận `product`; `ketoan/*` thành bí danh | bizcity-web | ☐ |
 | W005-6 | Chuyển tên máy OpenVibe tới html-host ở `sunrise.php` (thay W004-2 phần sunrise) | bizcity-web | ☐ |
@@ -122,5 +124,5 @@ Thứ tự: W005-1 → (W005-2 ∥ W005-4) → W005-3 → W005-5 → (W005-6 ∥
 |---|---|
 | D005-1 | Không lập repo `openvibe` riêng; html-to-anything là xưởng của OpenVibe. **Chủ đã đồng ý 2026-12-11.** |
 | D005-2 | Một hợp đồng xưởng (`bizcity_site_provisioning@1` + `capabilities`, `product_input`), không viết hợp đồng thứ hai. |
-| D005-3 | Đổi tên `Bizcity Ketoan Site` thành `Bizcity Site` bằng patch, không tạo sổ thứ hai song song. |
+| D005-3 | Đổi tên `Bizcity Ketoan Site` thành `Bizcity Site` bằng patch, không tạo sổ thứ hai song song. **Hoãn (2026-12-11):** W005-2 giữ tên cũ, chỉ thêm cột `product`, vì đổi tên DocType chạm mọi chỗ gọi và luồng Kế Toán đang chạy; làm riêng một bước, thử trên bench trước. Sổ đã dùng chung cho mọi sản phẩm, chỉ có tên là cũ. <!-- [2026-12-11 08:55 PM Johnny Chu - Chu Hoàng Anh] W005-2/3 — danh mục sản phẩm + luật theo sản phẩm; thử trên bench Frappe v15.125.0 nâng từ main: ĐẠT 21/21 --> |
 | D005-4 | OpenVibe dùng `<tên>.bizcity.vn` (giữ Q1 của PHASE-004). Nếu sau này có tên miền riêng cho OpenVibe, chỉ thêm một tên miền gốc vào dòng `vibe` của Bizcity Product. |
